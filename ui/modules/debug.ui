@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioMod_debug</class>
+ <widget class="QWidget" name="FluxioMod_debug">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>debug</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="fxModBar">
+     <property name="fxRole" stdset="0">
+      <string>modbar</string>
+     </property>
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="fxModBarLay">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <property name="leftMargin">
+       <number>12</number>
+      </property>
+      <property name="topMargin">
+       <number>10</number>
+      </property>
+      <property name="rightMargin">
+       <number>12</number>
+      </property>
+      <property name="bottomMargin">
+       <number>10</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblLevel">
+        <property name="text">
+         <string>Nivo</string>
+        </property>
+        <property name="fxRole" stdset="0">
+         <string>fieldLabel</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cmbLevel">
+        <item>
+         <property name="text">
+          <string>INFO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>DEBUG</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>WARNING</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>ERROR</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacer20">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>10</width>
+          <height>10</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnSysInfo">
+        <property name="text">
+         <string>Sistemske info</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>ghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLogCopy">
+        <property name="text">
+         <string>Kopiraj</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>ghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLogSave">
+        <property name="text">
+         <string>Sačuvaj…</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>ghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLogFolder">
+        <property name="text">
+         <string>Folder logova</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>ghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLogClear">
+        <property name="text">
+         <string>Očisti</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>ghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="txtLog">
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="lineWrapMode">
+      <enum>QPlainTextEdit::NoWrap</enum>
+     </property>
+     <property name="maximumBlockCount">
+      <number>5000</number>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

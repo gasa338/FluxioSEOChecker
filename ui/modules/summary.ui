@@ -1,0 +1,1022 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioMod_summary</class>
+ <widget class="QWidget" name="FluxioMod_summary">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>summary</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QTabWidget" name="tabsSummary">
+     <widget class="QWidget" name="tabSum_issues">
+      <attribute name="title">
+       <string>Problemi (zbir)</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_issues" stretch="0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_issues">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_issuesLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_issues">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_issues">
+            <property name="text">
+             <string>Svi problemi sajta sa brojem i procentom pogođenih stranica</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer22">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_issues">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_issues">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_issues">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_issues">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_issues">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSum_images">
+      <attribute name="title">
+       <string>Sve slike</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_images" stretch="0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_images">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_imagesLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_images">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_images">
+            <property name="text">
+             <string>Jedinstvene slike celog sajta: na koliko stranica se koriste, alt varijante, veličina</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer23">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_images">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_images">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_images">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_images">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_images">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSum_assets">
+      <attribute name="title">
+       <string>Svi asseti</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_assets" stretch="0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_assets">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_assetsLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_assets">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_assets">
+            <property name="text">
+             <string>Jedinstveni CSS/JS/fontovi/slike: na koliko stranica, ukupno preneto</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer24">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_assets">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_assets">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_assets">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_assets">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_assets">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSum_speed">
+      <attribute name="title">
+       <string>Vreme odziva</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_speed" stretch="0,0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_speed">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_speedLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_speed">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_speed">
+            <property name="text">
+             <string>TTFB i ukupno vreme po stranici, težina, broj zahteva</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer25">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_speed">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_speed">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_speed">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_speed">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblSpeedStats">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>statsbar</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_speed">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSum_links">
+      <attribute name="title">
+       <string>Svi linkovi</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_links" stretch="0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_links">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_linksLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_links">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_links">
+            <property name="text">
+             <string>Jedinstveni linkovi: koliko stranica vodi na njih, anchor varijante</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer26">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_links">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_links">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_links">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_links">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_links">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSum_console">
+      <attribute name="title">
+       <string>JS konzola</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layTab_console" stretch="0,0,1">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="fxModBar_console">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxModBar_consoleLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblCount_console">
+            <property name="text">
+             <string>0</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>pill</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblHint_console">
+            <property name="text">
+             <string>Greške i upozorenja iz konzole pregledača (Chromium render)</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer28">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkWrap_console">
+            <property name="text">
+             <string>Prelomi tekst</string>
+            </property>
+            <property name="toolTip">
+             <string>Prikaži ceo tekst u ćelijama (više redova). Ceo red je uvek i u modulu „Detalji reda“.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="chkIssues_console">
+            <property name="text">
+             <string>Samo problemi</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtFilter_console">
+            <property name="placeholderText">
+             <string>Pretraga…</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>220</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCsv_console">
+            <property name="text">
+             <string>CSV</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>ghost</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Izvezi prikazanu tabelu u CSV</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="fxJsBar">
+         <property name="fxRole" stdset="0">
+          <string>modbar</string>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <layout class="QHBoxLayout" name="fxJsBarLay">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="lblJsInfo">
+            <property name="text">
+             <string>Stranice se otvaraju u Chromium-u; beleže se greške iz konzole i neučitani resursi.</string>
+            </property>
+            <property name="fxRole" stdset="0">
+             <string>muted</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacer27">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>10</width>
+              <height>10</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnJsRender">
+            <property name="text">
+             <string>Renderuj stranice (JS)</string>
+            </property>
+            <property name="fxVariant" stdset="0">
+             <string>accent</string>
+            </property>
+            <property name="fxSize" stdset="0">
+             <string>sm</string>
+            </property>
+            <property name="toolTip">
+             <string>Za izabranu stranicu ili sve stranice sa statusom 200</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tbl_console">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

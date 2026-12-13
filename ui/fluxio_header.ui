@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>fxHeader</class>
+ <widget class="QWidget" name="fxHeader">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1400</width>
+    <height>56</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>header</string>
+  </property>
+  <layout class="QHBoxLayout" name="layHeader">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>8</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>8</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="fxLogo">
+     <property name="text">
+      <string>fx</string>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>30</width>
+       <height>30</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>30</width>
+       <height>30</height>
+      </size>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="fxBrandName">
+     <property name="text">
+      <string>Fluxio &lt;span style="font-weight:400;color:#677080"&gt;System&lt;/span&gt;</string>
+     </property>
+     <property name="textFormat">
+      <enum>Qt::RichText</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="fxBrandSep">
+     <property name="text">
+      <string>/</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="fxProductName">
+     <property name="text">
+      <string>Technical SEO Checker</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="fxVersion">
+     <property name="text">
+      <string>v1.2.0</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="fxSavebar">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+       <horstretch>1</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="laySavebar">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>14</number>
+      </property>
+      <property name="topMargin">
+       <number>5</number>
+      </property>
+      <property name="rightMargin">
+       <number>6</number>
+      </property>
+      <property name="bottomMargin">
+       <number>5</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblStatusDot">
+        <property name="text">
+         <string>●</string>
+        </property>
+        <property name="fxRole" stdset="0">
+         <string>dot</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblStatus">
+        <property name="text">
+         <string>Spremno — unesite URL-ove i pokrenite analizu.</string>
+        </property>
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
+          <horstretch>1</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QProgressBar" name="progressBar">
+        <property name="value">
+         <number>0</number>
+        </property>
+        <property name="textVisible">
+         <bool>false</bool>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>140</width>
+          <height>6</height>
+         </size>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>80</width>
+          <height>6</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblThreads">
+        <property name="text">
+         <string>Niti</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QSpinBox" name="spinThreads">
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>16</number>
+        </property>
+        <property name="value">
+         <number>4</number>
+        </property>
+        <property name="buttonSymbols">
+         <enum>QAbstractSpinBox::NoButtons</enum>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+        <property name="toolTip">
+         <string>Broj stranica koje se analiziraju paralelno</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnStop">
+        <property name="text">
+         <string>Zaustavi</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>darkghost</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+        <property name="toolTip">
+         <string>Zaustavi (Shift+F5)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnAnalyze">
+        <property name="text">
+         <string>Pokreni analizu</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>accent</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+        <property name="toolTip">
+         <string>Pokreni analizu (F5)</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblLicense">
+     <property name="text">
+      <string>Besplatna verzija</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>pill</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="btnHeaderReport">
+     <property name="text">
+      <string>Izveštaj</string>
+     </property>
+     <property name="fxVariant" stdset="0">
+      <string>ghost</string>
+     </property>
+     <property name="fxSize" stdset="0">
+      <string>sm</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="btnHeaderExport">
+     <property name="text">
+      <string>Izvezi Excel  ↗</string>
+     </property>
+     <property name="fxVariant" stdset="0">
+      <string>ghost</string>
+     </property>
+     <property name="fxSize" stdset="0">
+      <string>sm</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

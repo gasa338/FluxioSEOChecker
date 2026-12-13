@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioMod_sitemap</class>
+ <widget class="QWidget" name="FluxioMod_sitemap">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>sitemap</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot" stretch="0,1">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="fxModBar">
+     <property name="fxRole" stdset="0">
+      <string>modbar</string>
+     </property>
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QHBoxLayout" name="fxModBarLay">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <property name="leftMargin">
+       <number>12</number>
+      </property>
+      <property name="topMargin">
+       <number>10</number>
+      </property>
+      <property name="rightMargin">
+       <number>12</number>
+      </property>
+      <property name="bottomMargin">
+       <number>10</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblDomain">
+        <property name="text">
+         <string>Domen sajta</string>
+        </property>
+        <property name="fxRole" stdset="0">
+         <string>fieldLabel</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="txtDomain">
+        <property name="placeholderText">
+         <string>primer.rs</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>320</width>
+          <height>0</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnSitemap">
+        <property name="text">
+         <string>Pronađi sitemap</string>
+        </property>
+        <property name="fxVariant" stdset="0">
+         <string>accent</string>
+        </property>
+        <property name="fxSize" stdset="0">
+         <string>sm</string>
+        </property>
+        <property name="toolTip">
+         <string>Čita robots.txt, pa sitemap.xml, sitemap_index.xml, wp-sitemap.xml…</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblSitemapInfo">
+        <property name="text">
+         <string>Unesite domen — alat pronalazi sve mape sajta i URL-ove u njima.</string>
+        </property>
+        <property name="fxRole" stdset="0">
+         <string>muted</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacer17">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>10</width>
+          <height>10</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblSitemapCount">
+        <property name="text">
+         <string>0</string>
+        </property>
+        <property name="fxRole" stdset="0">
+         <string>pill</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QSplitter" name="splitSitemap">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <property name="childrenCollapsible">
+      <bool>false</bool>
+     </property>
+     <widget class="QTreeWidget" name="treeMaps">
+      <property name="uniformRowHeights">
+       <bool>true</bool>
+      </property>
+      <property name="editTriggers">
+       <set>QAbstractItemView::NoEditTriggers</set>
+      </property>
+      <column>
+       <property name="text">
+        <string>Sitemap</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>Tip</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>URL-ova</string>
+       </property>
+      </column>
+     </widget>
+     <widget class="QFrame" name="fxSitemapUrls">
+      <property name="fxRole" stdset="0">
+       <string>panel</string>
+      </property>
+      <layout class="QVBoxLayout" name="laySitemapUrls">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>12</number>
+       </property>
+       <property name="topMargin">
+        <number>10</number>
+       </property>
+       <property name="rightMargin">
+        <number>12</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="laySmFilter">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLineEdit" name="txtSitemapFilter">
+           <property name="placeholderText">
+            <string>Filtriraj URL-ove (npr. /blog/)…</string>
+           </property>
+           <property name="clearButtonEnabled">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblSmShown">
+           <property name="text">
+            <string>0</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>pill</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QListWidget" name="lstSitemapUrls">
+         <property name="selectionMode">
+          <enum>QAbstractItemView::ExtendedSelection</enum>
+         </property>
+         <property name="uniformItemSizes">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="laySmBtns">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblSmHint">
+           <property name="text">
+            <string>Ctrl/Shift za izbor više URL-ova</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>muted</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacer18">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSmReplace">
+           <property name="text">
+            <string>Zameni listu</string>
+           </property>
+           <property name="fxVariant" stdset="0">
+            <string>ghost</string>
+           </property>
+           <property name="fxSize" stdset="0">
+            <string>sm</string>
+           </property>
+           <property name="toolTip">
+            <string>Zameni listu u modulu Ulaz prikazanim URL-ovima</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSmAddSel">
+           <property name="text">
+            <string>Dodaj izabrane</string>
+           </property>
+           <property name="fxVariant" stdset="0">
+            <string>ghost</string>
+           </property>
+           <property name="fxSize" stdset="0">
+            <string>sm</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSmAddAll">
+           <property name="text">
+            <string>Dodaj sve prikazane</string>
+           </property>
+           <property name="fxVariant" stdset="0">
+            <string>accent</string>
+           </property>
+           <property name="fxSize" stdset="0">
+            <string>sm</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

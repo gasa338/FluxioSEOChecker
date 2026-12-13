@@ -1,0 +1,797 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioMod_report</class>
+ <widget class="QWidget" name="FluxioMod_report">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>report</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot" stretch="0,1">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="fxReportBar">
+     <property name="fxRole" stdset="0">
+      <string>modbar</string>
+     </property>
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <layout class="QVBoxLayout" name="layReportBar">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <property name="leftMargin">
+       <number>12</number>
+      </property>
+      <property name="topMargin">
+       <number>10</number>
+      </property>
+      <property name="rightMargin">
+       <number>12</number>
+      </property>
+      <property name="bottomMargin">
+       <number>10</number>
+      </property>
+      <item>
+       <layout class="QGridLayout" name="layReportForm">
+        <property name="horizontalSpacing">
+         <number>10</number>
+        </property>
+        <property name="verticalSpacing">
+         <number>8</number>
+        </property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lblType">
+          <property name="text">
+           <string>Vrsta</string>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>fieldLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QComboBox" name="cmbReportType">
+          <item>
+           <property name="text">
+            <string>Kompletan izveštaj</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Prilagođeni izveštaj</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Ponuda za klijenta</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Tehnički izveštaj izrade</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item row="0" column="2">
+         <widget class="QLabel" name="lblDomainR">
+          <property name="text">
+           <string>Sajt</string>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>fieldLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="3">
+         <widget class="QComboBox" name="cmbDomain"/>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="lblClient">
+          <property name="text">
+           <string>Klijent</string>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>fieldLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QLineEdit" name="txtClient">
+          <property name="placeholderText">
+           <string>Naziv klijenta</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <widget class="QLabel" name="lblAuthor">
+          <property name="text">
+           <string>Pripremio</string>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>fieldLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="3">
+         <widget class="QLineEdit" name="txtAuthor">
+          <property name="placeholderText">
+           <string>fluxIO systems</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="lblNote">
+          <property name="text">
+           <string>Napomena</string>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>fieldLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1" colspan="3">
+         <widget class="QLineEdit" name="txtNote">
+          <property name="placeholderText">
+           <string>Kratka napomena na početku izveštaja (opciono)</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="layReportBtns">
+        <property name="spacing">
+         <number>8</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QPushButton" name="btnReportGenerate">
+          <property name="text">
+           <string>Generiši</string>
+          </property>
+          <property name="fxVariant" stdset="0">
+           <string>accent</string>
+          </property>
+          <property name="fxSize" stdset="0">
+           <string>sm</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnReportHtml">
+          <property name="text">
+           <string>Sačuvaj HTML</string>
+          </property>
+          <property name="fxVariant" stdset="0">
+           <string>ghost</string>
+          </property>
+          <property name="fxSize" stdset="0">
+           <string>sm</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnReportPdf">
+          <property name="text">
+           <string>Sačuvaj PDF</string>
+          </property>
+          <property name="fxVariant" stdset="0">
+           <string>ghost</string>
+          </property>
+          <property name="fxSize" stdset="0">
+           <string>sm</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnReportBrowser">
+          <property name="text">
+           <string>Otvori u pregledaču</string>
+          </property>
+          <property name="fxVariant" stdset="0">
+           <string>ghost</string>
+          </property>
+          <property name="fxSize" stdset="0">
+           <string>sm</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="spacer34">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>10</width>
+            <height>10</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblReportScore">
+          <property name="text">
+           <string/>
+          </property>
+          <property name="fxRole" stdset="0">
+           <string>pill</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QSplitter" name="splitReport">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <property name="childrenCollapsible">
+      <bool>false</bool>
+     </property>
+     <widget class="QScrollArea" name="scrollOptions">
+      <property name="widgetResizable">
+       <bool>true</bool>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::NoFrame</enum>
+      </property>
+      <property name="minimumSize">
+       <size>
+        <width>340</width>
+        <height>0</height>
+       </size>
+      </property>
+      <widget class="QStackedWidget" name="stackOptions">
+       <widget class="QWidget" name="pageFull">
+        <layout class="QVBoxLayout" name="layPageFull">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <property name="leftMargin">
+          <number>16</number>
+         </property>
+         <property name="topMargin">
+          <number>14</number>
+         </property>
+         <property name="rightMargin">
+          <number>16</number>
+         </property>
+         <property name="bottomMargin">
+          <number>14</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblFullTitle">
+           <property name="text">
+            <string>Kompletan izveštaj</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>cardTitle</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblFullDesc">
+           <property name="text">
+            <string>Sve sekcije: ocena, rezime, problemi po prioritetu sa primerima URL-ova, grafikoni, indeksiranje, slike, vreme odziva, render-blocking resursi, JS greške, Web Vitals, Schema i pregled po stranicama.
+Za kraći dokument izaberite „Prilagođeni izveštaj“.</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>muted</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacer31">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="pageCustom">
+        <layout class="QVBoxLayout" name="layPageCustom">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>16</number>
+         </property>
+         <property name="topMargin">
+          <number>14</number>
+         </property>
+         <property name="rightMargin">
+          <number>16</number>
+         </property>
+         <property name="bottomMargin">
+          <number>14</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblCustomTitle">
+           <property name="text">
+            <string>Prilagođeni izveštaj</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>cardTitle</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblRepTitle">
+           <property name="text">
+            <string>Naslov dokumenta</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="txtReportTitle">
+           <property name="placeholderText">
+            <string>Pregled stanja sajta</string>
+           </property>
+           <property name="clearButtonEnabled">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblSections">
+           <property name="text">
+            <string>Sekcije (štiklirajte šta ulazi u izveštaj)</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QListWidget" name="lstSections">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>220</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblMinSev">
+           <property name="text">
+            <string>Prioriteti problema</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbMinSev">
+           <item>
+            <property name="text">
+             <string>Sve (kritično, upozorenja, preporuke)</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Kritično i upozorenja</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Samo kritično</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblMaxRows">
+           <property name="text">
+            <string>Najviše redova po tabeli (0 = sve)</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinMaxRows">
+           <property name="minimum">
+            <number>0</number>
+           </property>
+           <property name="maximum">
+            <number>1000</number>
+           </property>
+           <property name="value">
+            <number>10</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="chkExamples">
+           <property name="text">
+            <string>Prikaži primere URL-ova uz probleme</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="chkBrief">
+           <property name="text">
+            <string>Kratko (bez objašnjenja „zašto je bitno“)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacer32">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="pageOffer">
+        <layout class="QVBoxLayout" name="layPageOffer" stretch="0,0,0,1,0,0,0,0,0">
+         <property name="spacing">
+          <number>6</number>
+         </property>
+         <property name="leftMargin">
+          <number>16</number>
+         </property>
+         <property name="topMargin">
+          <number>14</number>
+         </property>
+         <property name="rightMargin">
+          <number>16</number>
+         </property>
+         <property name="bottomMargin">
+          <number>14</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblOfferTitle">
+           <property name="text">
+            <string>Ponuda za klijenta</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>cardTitle</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QGridLayout" name="layOfferGrid">
+           <property name="horizontalSpacing">
+            <number>8</number>
+           </property>
+           <property name="verticalSpacing">
+            <number>6</number>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="lblOfferNo">
+             <property name="text">
+              <string>Broj ponude</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="txtOfferNo">
+             <property name="placeholderText">
+              <string>FX-…</string>
+             </property>
+             <property name="clearButtonEnabled">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QLabel" name="lblValid">
+             <property name="text">
+              <string>Važi (dana)</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="3">
+            <widget class="QSpinBox" name="spinValid">
+             <property name="minimum">
+              <number>1</number>
+             </property>
+             <property name="maximum">
+              <number>365</number>
+             </property>
+             <property name="value">
+              <number>15</number>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lblRate">
+             <property name="text">
+              <string>Satnica</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QDoubleSpinBox" name="spinRate">
+             <property name="maximum">
+              <double>100000</double>
+             </property>
+             <property name="decimals">
+              <number>0</number>
+             </property>
+             <property name="value">
+              <double>30</double>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2">
+            <widget class="QLabel" name="lblCurrency">
+             <property name="text">
+              <string>Valuta</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="3">
+            <widget class="QComboBox" name="cmbCurrency">
+             <item>
+              <property name="text">
+               <string>EUR</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>RSD</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>USD</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="lblDiscount">
+             <property name="text">
+              <string>Popust %</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QDoubleSpinBox" name="spinDiscount">
+             <property name="maximum">
+              <double>100</double>
+             </property>
+             <property name="decimals">
+              <number>0</number>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="2" colspan="2">
+            <widget class="QCheckBox" name="chkVat">
+             <property name="text">
+              <string>PDV 20%</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="layOfferItemsHead">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="lblItems">
+             <property name="text">
+              <string>Stavke (štiklirajte, menjajte sate i prioritet)</string>
+             </property>
+             <property name="fxRole" stdset="0">
+              <string>fieldLabel</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="spacer33">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>10</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnOfferReload">
+             <property name="text">
+              <string>Učitaj iz analize</string>
+             </property>
+             <property name="fxVariant" stdset="0">
+              <string>ghost</string>
+             </property>
+             <property name="fxSize" stdset="0">
+              <string>sm</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QTableWidget" name="tblOffer">
+           <property name="alternatingRowColors">
+            <bool>true</bool>
+           </property>
+           <property name="showGrid">
+            <bool>false</bool>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>220</height>
+            </size>
+           </property>
+           <property name="editTriggers">
+            <set>QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed|QAbstractItemView::AnyKeyPressed</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblOfferTotal">
+           <property name="text">
+            <string/>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+           <property name="textFormat">
+            <enum>Qt::RichText</enum>
+           </property>
+           <property name="openExternalLinks">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblIntro">
+           <property name="text">
+            <string>Uvodni tekst ({klijent}, {sajt}, {ocena} se zamenjuju)</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPlainTextEdit" name="txtIntro">
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>110</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblTerms">
+           <property name="text">
+            <string>Uslovi</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPlainTextEdit" name="txtTerms">
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>80</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </widget>
+     </widget>
+     <widget class="QTextBrowser" name="txtReport">
+      <property name="openExternalLinks">
+       <bool>true</bool>
+      </property>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

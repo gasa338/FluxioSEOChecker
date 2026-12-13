@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioDlgFeedback</class>
+ <widget class="QDialog" name="FluxioDlgFeedback">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>560</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Povratna informacija</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot">
+   <property name="spacing">
+    <number>8</number>
+   </property>
+   <property name="leftMargin">
+    <number>24</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>24</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitle">
+     <property name="text">
+      <string>Pošaljite povratnu informaciju</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>panelTitle</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblDesc">
+     <property name="text">
+      <string>Predlog, prijava greške ili pitanje — svaki odgovor pomaže da alat bude bolji.</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>muted</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblType">
+     <property name="text">
+      <string>Tip</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>fieldLabel</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QComboBox" name="cmbType">
+     <item>
+      <property name="text">
+       <string>Predlog</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Prijava greške</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Pitanje</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Pohvala</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblEmail">
+     <property name="text">
+      <string>Vaš e-mail (za odgovor)</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>fieldLabel</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="txtEmail">
+     <property name="placeholderText">
+      <string>vas@email.rs</string>
+     </property>
+     <property name="clearButtonEnabled">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblSubject">
+     <property name="text">
+      <string>Naslov</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>fieldLabel</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="txtSubject">
+     <property name="placeholderText">
+      <string>Kratko opišite temu</string>
+     </property>
+     <property name="clearButtonEnabled">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblMessage">
+     <property name="text">
+      <string>Poruka</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>fieldLabel</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="txtMessage">
+     <property name="placeholderText">
+      <string>Šta ste radili, šta se desilo, šta ste očekivali…</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="chkDebug">
+     <property name="text">
+      <string>Priloži tehničke informacije (verzija, sistem, poslednjih 100 linija loga)</string>
+     </property>
+     <property name="checked">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layButtons">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <spacer name="spacer51">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>10</width>
+         <height>10</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCancel">
+       <property name="text">
+        <string>Otkaži</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnSend">
+       <property name="text">
+        <string>Pošalji</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>accent</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

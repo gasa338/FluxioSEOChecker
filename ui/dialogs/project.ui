@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioDlgProject</class>
+ <widget class="QDialog" name="FluxioDlgProject">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>680</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Podešavanja projekta</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot" stretch="0,0,1,0">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>24</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>24</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitle">
+     <property name="text">
+      <string>Podešavanja projekta</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>panelTitle</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblDesc">
+     <property name="text">
+      <string>Svaki projekat ima svoja pravila: šta se analizira, šta je namerno i koje provere važe. Čuvaju se u .fxseo fajlu, a mogu i kao šablon za druge projekte.</string>
+     </property>
+     <property name="fxRole" stdset="0">
+      <string>muted</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="tabsProject">
+     <widget class="QWidget" name="tabGeneral">
+      <attribute name="title">
+       <string>Opšte</string>
+      </attribute>
+      <layout class="QGridLayout" name="layGeneral">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>16</number>
+       </property>
+       <property name="topMargin">
+        <number>16</number>
+       </property>
+       <property name="rightMargin">
+        <number>16</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblPName">
+         <property name="text">
+          <string>Naziv projekta</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="txtName">
+         <property name="placeholderText">
+          <string>npr. Ambuline194 — mesečna analiza</string>
+         </property>
+         <property name="clearButtonEnabled">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblPClient">
+         <property name="text">
+          <string>Klijent</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="txtClient">
+         <property name="placeholderText">
+          <string>Naziv klijenta</string>
+         </property>
+         <property name="clearButtonEnabled">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblPSite">
+         <property name="text">
+          <string>Sajt</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="txtSite">
+         <property name="placeholderText">
+          <string>https://primer.rs</string>
+         </property>
+         <property name="clearButtonEnabled">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="lblPNotes">
+         <property name="text">
+          <string>Napomena</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QPlainTextEdit" name="txtNotes">
+         <property name="placeholderText">
+          <string>Dogovor sa klijentom, posebni zahtevi…</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabScope">
+      <attribute name="title">
+       <string>Obim analize</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layScope">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>16</number>
+       </property>
+       <property name="topMargin">
+        <number>16</number>
+       </property>
+       <property name="rightMargin">
+        <number>16</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblScopeDesc">
+         <property name="text">
+          <string>Šta se uopšte analizira. Isključeni URL-ovi se ne preuzimaju i ne pojavljuju se nigde u rezultatima.</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblExclude">
+         <property name="text">
+          <string>Isključi URL-ove</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtExclude">
+         <property name="placeholderText">
+          <string>/wp-admin/*
+*/tag/*
+re:\?page=\d+</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>110</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblInclude">
+         <property name="text">
+          <string>Analiziraj SAMO URL-ove (prazno = sve)</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtInclude">
+         <property name="placeholderText">
+          <string>/proizvodi/*
+/blog/*</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>80</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPatternHelp">
+         <property name="text">
+          <string>Jedan šablon po redu: deo URL-a (npr. /tag/), džoker (npr. /wp-admin/* ili */page/*) ili regularni izraz sa prefiksom re: (npr. re:\?replytocom=).</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chkIgnoreParams">
+         <property name="text">
+          <string>Preskoči URL-ove sa parametrima (?sort=, ?utm_…)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chkRespectRobots">
+         <property name="text">
+          <string>Ne analiziraj stranice koje robots.txt blokira za Googlebot</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="layScopeRow">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblMaxUrls">
+           <property name="text">
+            <string>Najviše URL-ova (0 = bez ograničenja)</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinMaxUrls">
+           <property name="maximum">
+            <number>1000000</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacer35">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>10</width>
+             <height>10</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblPUa">
+           <property name="text">
+            <string>User-Agent</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="cmbUa">
+           <item>
+            <property name="text">
+             <string>Chrome (desktop)</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Googlebot Smartphone</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Googlebot Desktop</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>fluxIO bot</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblPThreads">
+           <property name="text">
+            <string>Niti</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>fieldLabel</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinThreadsP">
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>16</number>
+           </property>
+           <property name="value">
+            <number>4</number>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <spacer name="spacer36">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabIntent">
+      <attribute name="title">
+       <string>Namerno (nije greška)</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layIntent">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>16</number>
+       </property>
+       <property name="topMargin">
+        <number>16</number>
+       </property>
+       <property name="rightMargin">
+        <number>16</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblIntentDesc">
+         <property name="text">
+          <string>Stranice koje klijent NAMERNO drži van Google-a (npr. korpa, nalog, zahvalnica, interne stranice). Njihov noindex / blokada / canonical se ne računa kao greška i ne smanjuje ocenu.</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblNoindex">
+         <property name="text">
+          <string>Namerno van indeksa</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>fieldLabel</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="txtNoindex">
+         <property name="placeholderText">
+          <string>/korpa/*
+/moj-nalog/*
+/hvala*
+/privatno/*</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>140</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPatternHelp2">
+         <property name="text">
+          <string>Jedan šablon po redu: deo URL-a (npr. /tag/), džoker (npr. /wp-admin/* ili */page/*) ili regularni izraz sa prefiksom re: (npr. re:\?replytocom=).</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chkAllNoindex">
+         <property name="text">
+          <string>Svaku stranicu sa noindex oznakom smatraj namerno isključenom</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="chkSkipContent">
+         <property name="text">
+          <string>Namerno isključene stranice ne ocenjuj za title, opis, H1 i sadržaj</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacer37">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabChecks">
+      <attribute name="title">
+       <string>Provere</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layChecks" stretch="0,1">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>16</number>
+       </property>
+       <property name="topMargin">
+        <number>16</number>
+       </property>
+       <property name="rightMargin">
+        <number>16</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="layChecksHead">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="lblChecksDesc">
+           <property name="text">
+            <string>Isključite provere koje za ovaj sajt nisu relevantne ili promenite njihov prioritet. Utiče na ocenu, izveštaje i ponudu.</string>
+           </property>
+           <property name="fxRole" stdset="0">
+            <string>muted</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnChecksAll">
+           <property name="text">
+            <string>Uključi sve</string>
+           </property>
+           <property name="fxVariant" stdset="0">
+            <string>ghost</string>
+           </property>
+           <property name="fxSize" stdset="0">
+            <string>sm</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnChecksReset">
+           <property name="text">
+            <string>Podrazumevano</string>
+           </property>
+           <property name="fxVariant" stdset="0">
+            <string>ghost</string>
+           </property>
+           <property name="fxSize" stdset="0">
+            <string>sm</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tblChecks">
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabLimits">
+      <attribute name="title">
+       <string>Pragovi</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layLimitsTab">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>16</number>
+       </property>
+       <property name="topMargin">
+        <number>16</number>
+       </property>
+       <property name="rightMargin">
+        <number>16</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblLimitsDesc">
+         <property name="text">
+          <string>Granice koje određuju kada je nešto problem. Dužine i KB važe od sledeće analize; ocena se odmah preračunava.</string>
+         </property>
+         <property name="fxRole" stdset="0">
+          <string>muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QFormLayout" name="layLimits">
+         <property name="horizontalSpacing">
+          <number>16</number>
+         </property>
+         <property name="verticalSpacing">
+          <number>8</number>
+         </property>
+        </layout>
+       </item>
+       <item>
+        <spacer name="spacer38">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layButtons">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QPushButton" name="btnTplLoad">
+       <property name="text">
+        <string>Učitaj šablon…</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnTplSave">
+       <property name="text">
+        <string>Sačuvaj kao šablon…</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacer39">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>10</width>
+         <height>10</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCancel">
+       <property name="text">
+        <string>Otkaži</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnSave">
+       <property name="text">
+        <string>Sačuvaj</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>accent</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

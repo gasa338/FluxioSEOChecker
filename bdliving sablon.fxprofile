@@ -1,0 +1,30 @@
+{
+  "fluxio_template": 1,
+  "scope": {
+    "include": [],
+    "exclude": [],
+    "ignore_params": false,
+    "respect_robots": false,
+    "max_urls": 0,
+    "user_agent": "Chrome (desktop)",
+    "threads": 4
+  },
+  "intent": {
+    "noindex_patterns": [],
+    "all_noindex_intentional": false,
+    "skip_content_for_intentional": true
+  },
+  "checks": {},
+  "limits": {
+    "title_min": 30,
+    "title_max": 60,
+    "desc_min": 70,
+    "desc_max": 155,
+    "h1_max": 70,
+    "img_warn_kb": 150,
+    "img_crit_kb": 300,
+    "slow_ms": 1500,
+    "thin_words": 300,
+    "heavy_page_kb": 3072
+  }
+}

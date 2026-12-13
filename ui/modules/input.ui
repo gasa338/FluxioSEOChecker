@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FluxioMod_input</class>
+ <widget class="QWidget" name="FluxioMod_input">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>input</string>
+  </property>
+  <layout class="QVBoxLayout" name="layRoot" stretch="0,1,0,0">
+   <property name="spacing">
+    <number>6</number>
+   </property>
+   <property name="leftMargin">
+    <number>12</number>
+   </property>
+   <property name="topMargin">
+    <number>10</number>
+   </property>
+   <property name="rightMargin">
+    <number>12</number>
+   </property>
+   <property name="bottomMargin">
+    <number>10</number>
+   </property>
+   <item>
+    <layout class="QHBoxLayout" name="layInputHead">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="lblInputTitle">
+       <property name="text">
+        <string>Lista URL-ova za analizu</string>
+       </property>
+       <property name="fxRole" stdset="0">
+        <string>cardTitle</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacer15">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>10</width>
+         <height>10</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="lblInputCount">
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="fxRole" stdset="0">
+        <string>pill</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="txtUrls">
+     <property name="placeholderText">
+      <string>Jedan URL po redu, npr.
+https://primer.rs/
+https://primer.rs/sitemap.xml</string>
+     </property>
+     <property name="lineWrapMode">
+      <enum>QPlainTextEdit::NoWrap</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layFileBtns">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QPushButton" name="btnLoadFile">
+       <property name="text">
+        <string>Fajl…</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+       <property name="fxSize" stdset="0">
+        <string>sm</string>
+       </property>
+       <property name="toolTip">
+        <string>Učitaj URL-ove iz .txt / .csv / .xlsx</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnOpenSitemap">
+       <property name="text">
+        <string>Sitemap…</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+       <property name="fxSize" stdset="0">
+        <string>sm</string>
+       </property>
+       <property name="toolTip">
+        <string>Pronađi sitemap sajta i izaberi URL-ove (modul Sitemap)</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnClearUrls">
+       <property name="text">
+        <string>Očisti</string>
+       </property>
+       <property name="fxVariant" stdset="0">
+        <string>ghost</string>
+       </property>
+       <property name="fxSize" stdset="0">
+        <string>sm</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spacer16">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>10</width>
+         <height>10</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layUa">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="lblUa">
+       <property name="text">
+        <string>User-Agent</string>
+       </property>
+       <property name="fxRole" stdset="0">
+        <string>fieldLabel</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="cmbUserAgent">
+       <item>
+        <property name="text">
+         <string>Chrome (desktop)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Googlebot Smartphone</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Googlebot Desktop</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>fluxIO bot</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
