@@ -56,6 +56,8 @@ def fluxio_dlg_license(parent=None):
     def activate():
         ok, msg = fluxio_license_save(fx["settings"], d.txtEmail.text(), d.txtKey.text())
         if ok:
+            from fluxio_accounts import fluxio_account_set_license
+            fluxio_account_set_license(d.txtEmail.text(), d.txtKey.text())
             d.lblMsg.setText(fluxio_th(f"<span style='color:#12a06c'><b>{msg}. Hvala!</b></span>"))
             show_state()
             fluxio_license_refresh()
@@ -65,6 +67,8 @@ def fluxio_dlg_license(parent=None):
     def remove():
         if QMessageBox.question(d, "Deaktiviraj", "Ukloniti licencu sa ovog računara?") == QMessageBox.StandardButton.Yes:
             fluxio_license_remove(fx["settings"])
+            from fluxio_accounts import fluxio_account_set_license
+            fluxio_account_set_license("", "")
             show_state()
             fluxio_license_refresh()
             d.lblMsg.setText("Licenca je uklonjena.")
@@ -80,4 +84,6 @@ def fluxio_dlg_license(parent=None):
 def fluxio_license_remove_ask():
     if QMessageBox.question(fx["win"], "Deaktiviraj licencu", "Ukloniti licencu sa ovog računara?") == QMessageBox.StandardButton.Yes:
         fluxio_license_remove(fx["settings"])
+        from fluxio_accounts import fluxio_account_set_license
+        fluxio_account_set_license("", "")
         fluxio_license_refresh()

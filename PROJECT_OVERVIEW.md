@@ -115,6 +115,9 @@ fluxio_project.py       model projekta: obim, namerno, provere, pragovi, šablon
 fluxio_report.py        FLUXIO_CHECKS, problemi, ocena, HTML izveštaj
 fluxio_quality.py       kvalitet izrade: registar provera FLUXIO_Q_CHECKS, ocene po oblastima, tehnički izveštaj (HTML)
 fluxio_design.py        dizajn i kod: framework-ci, page builder-i, JS, boje, tipografija, HTML vs. tekst, CSS, kontrast (JS render)
+fluxio_findings.py      nalazi: SEO + kvalitet izrade u jednoj listi po kategorijama, indeks po stranici, HTML analize stranice
+fluxio_startbar.py      traka „Sajt / ▶ Pokreni analizu“ + URL-ovi za analizu (redosled, izmena) i obrađene stranice
+fluxio_accounts.py      nalozi (PBKDF2 lozinke, uloge admin/user/developer), licenca vezana za nalog, polja za web sinhronizaciju
 fluxio_offer.py         ponuda: problem → stavka (prioritet, paket, sati), obračun, HTML
 fluxio_summary.py       zbirni pregledi (slike, asseti, odziv, linkovi, problemi, JS konzola)
 fluxio_monitor.py       monitoring odziva, SQLite istorija
@@ -145,6 +148,8 @@ Svaki modul je par `modules/fluxio_mod_<key>.py` + `ui/modules/<key>.ui` i defin
 | | `urls` | lista analiziranih stranica sa statusom i filterom |
 | **Desno (tabovi)** | `home` | početna: firma, usluge, brza analiza, nedavni projekti, licenca |
 | | `overview` | ocena sajta, lista problema, „Kako je izračunato?“ |
+| | `findings` | Svi nalazi (centar Analize sajta): lista → pogođene stranice → analiza stranice |
+| | `findpanel` | panel Nalazi po kategorijama (desno na Analizi sajta) sa objašnjenjem |
 | | `quality` | kvalitet izrade: ocene po oblastima, provere sa nalazom, preporukom i standardom |
 | | `design` | dizajn i kod po stranici i zbirno (paleta, tipografija, framework-ci, kod/tekst, CSS) |
 | | `summary` | zbirni pregledi celog sajta + JS konzola |
@@ -183,6 +188,14 @@ kada se upiše u kategoriju u `FLUXIO_WORKSPACES` (`fluxio_shell.py`).
 - Sve granice (broj projekata, URL-ova, monitoring, JS stranice, ponuda, white-label…) su u `FLUXIO_TIERS`;
   aplikacija ih čita preko `fluxio_license.fluxio_feature()`.
 - Generisanje: `python tools/fluxio_keygen.py email@kupca.rs pro 365`
+
+## 7a. Nalozi
+
+- Pri pokretanju: prvi nalog (administrator) → zapamćena prijava → prijava. Nalozi su u `<AppData>/fluxio_accounts.json`.
+- Uloge: **admin** (upravlja nalozima), **user**, **developer** (pun pristup + Generator licenci) — developer samo uz ključ nivoa `D`:
+  `python tools/fluxio_keygen.py email developer 3650`.
+- Licenca je vezana za nalog (`license_key`, `license_email`); svaki nalog ima `server_id` i `sync` za buduću web prijavu
+  (`FLUXIO_ACCOUNT_API_URL` u `fluxio_config.py`).
 
 ## 8. Proširivanje — gde šta menjati
 

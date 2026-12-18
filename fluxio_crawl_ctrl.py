@@ -25,6 +25,10 @@ def fluxio_busy(busy):
     win = fx["win"]
     win.actStart.setEnabled(not busy)
     win.actStop.setEnabled(busy)
+    st = fx.get("startbar")                     # traka „Pokreni analizu“ (Analiza sajta)
+    if st:
+        st["go"].setEnabled(not busy)
+        st["stop"].setEnabled(busy)
     inp = fx["modules"].get("input")
     if inp:
         inp["w"].btnLoadFile.setEnabled(not busy)
@@ -173,6 +177,9 @@ def fluxio_new_project():
 def fluxio_set_project(project):
     fx["project"] = project
     fr.fluxio_set_project(project)
+    if fx.get("startbar"):
+        from fluxio_startbar import fluxio_startbar_sync
+        fluxio_startbar_sync()
 
 
 def fluxio_apply_project_ui():

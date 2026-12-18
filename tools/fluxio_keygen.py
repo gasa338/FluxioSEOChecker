@@ -3,7 +3,7 @@ fluxIO systems — generator licencnih ključeva. NE distribuirati klijentima!
 Upotreba:
   python tools/fluxio_keygen.py kupac@firma.rs                 → Pro, 365 dana
   python tools/fluxio_keygen.py kupac@firma.rs agency 730      → Agency, 2 godine
-  python tools/fluxio_keygen.py ja@fluxiosystem.com agency 3650 → vaša lična licenca
+  python tools/fluxio_keygen.py ja@fluxiosystem.com developer 3650 → DEVELOPER nalog (pun pristup, generator licenci)
 """
 import os
 import sys

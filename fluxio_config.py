@@ -31,7 +31,12 @@ FLUXIO_TIERS = {
     "agency": {"label": "Agency", "projects": None, "urls": 50000, "monitor_urls": 500, "monitor_min": 1,
                "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "devices": 3},
 }
-FLUXIO_TIER_CODES = {"P": "pro", "A": "agency"}       # slovo u ključu → nivo
+# Developer: pun pristup za autora aplikacije (ključ se pravi samo alatom tools/fluxio_keygen.py … developer)
+FLUXIO_TIERS["developer"] = {"label": "Developer", "projects": None, "urls": None, "monitor_urls": None, "monitor_min": 1,
+                             "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True,
+                             "devices": None}
+FLUXIO_TIER_CODES = {"P": "pro", "A": "agency", "D": "developer"}       # slovo u ključu → nivo
+FLUXIO_ACCOUNT_API_URL = ""   # TODO (sledeća faza): web servis za naloge i licence — prazno = samo lokalni nalozi
 FLUXIO_PRICES = {"pro": "79 € / godišnje", "agency": "199 € / godišnje"}   # TODO prilagodite
 FLUXIO_FREE_URL_LIMIT = FLUXIO_TIERS["free"]["urls"]
 

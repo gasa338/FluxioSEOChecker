@@ -475,33 +475,12 @@ def fluxio_remove_recent(w):
 
 
 def fluxio_quick(w):
-    """Brza analiza: domen → sitemap → svi URL-ovi u listu → pokreni analizu."""
-    import fluxio_crawl_ctrl as ctrl
-    from modules.fluxio_mod_input import fluxio_add_urls
+    """Brza analiza celog sajta (domen → sitemap → analiza) — ista funkcija kao traka „Pokreni analizu“."""
+    from fluxio_shell import fluxio_workspace
+    from fluxio_startbar import fluxio_quick_site
     site = w.txtQuickDomain.text().strip()
     if not site:
         w.txtQuickDomain.setFocus()
         return
-    base = site if site.startswith("http") else "https://" + site
-    if fx["order"] and QMessageBox.question(fx["win"], "Brza analiza", "Obrisati trenutne rezultate i analizirati novi sajt?") != QMessageBox.StandardButton.Yes:
-        return
-    from fluxio_project import fluxio_project_new
-    ctrl.fluxio_clear_results()
-    fx["project_path"] = ""
-    ctrl.fluxio_set_project(fluxio_project_new(name=fc.fluxio_host(base), site=fc.fluxio_base(base)))
-    ctrl.fluxio_title()
-    inp = fx["modules"]["input"]["w"]
-    inp.txtUrls.clear()
-    ua = fc.FLUXIO_USER_AGENTS.get(inp.cmbUserAgent.currentText())
-
-    def job(worker):
-        return {"urls": fc.fluxio_sitemap_discover(fc.fluxio_session(ua), base, worker.fluxio_log.emit, lambda: worker.stop)[1]}
-
-    def done(result):
-        ctrl.fluxio_busy(False)
-        urls = result.get("urls") or [fc.fluxio_base(base) + "/"]
-        fluxio_add_urls(inp, urls)
-        fluxio_status(f"Brza analiza: {len(urls)} URL-ova{' iz sitemap-a' if result.get('urls') else ' (sitemap nije pronađen — analiziram početnu)'}.")
-        ctrl.fluxio_start()
-
-    ctrl.fluxio_run(job, done)
+    fluxio_workspace("analysis")
+    fluxio_quick_site(site)

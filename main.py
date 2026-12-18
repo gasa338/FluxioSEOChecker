@@ -297,6 +297,9 @@ def fluxio_main():
     fluxio_setup_logging()
     fx["timer"] = QTimer(singleShot=True)
     fx["timer"].timeout.connect(fluxio_refresh)
+    from dialogs.fluxio_dlg_account import fluxio_account_startup
+    if not fluxio_account_startup():                     # nalog: prvi nalog / zapamćena prijava / prijava
+        sys.exit(0)
 
     win = fluxio_build_window()
     app.aboutToQuit.connect(fluxio_save_layout)

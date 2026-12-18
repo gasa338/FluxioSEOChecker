@@ -75,6 +75,26 @@ Status, alt, veličina, format, lazy, dimenzije. <b>Klik na red prikazuje sliku.
 <li><b>Provere</b> — isključite proveru ili promenite njen prioritet (npr. og:image nije bitan za ovaj sajt).</li>
 <li><b>Pragovi</b> — dužine title/opisa, KB za slike, ms za odziv, broj reči.</li></ul>
 <p>Pravila se čuvaju u <code>.fxseo</code> fajlu; <b>Sačuvaj kao šablon</b> pravi <code>.fxprofile</code> za druge slične projekte.</p>"""),
+    ("analysis", "Analiza sajta — početak rada i nalazi", """
+<ol>
+<li>Meni levo → <b>Analiza sajta</b>. Na vrhu upišite <b>Sajt</b> (npr. primer.rs) i kliknite <b>▶ Pokreni analizu</b>
+(ili Enter) — program pronalazi stranice (sitemap) i analizira ih.</li>
+<li><b>URL liste ▾</b> otvara, jednu pored druge, <i>URL-ove za analizu</i> (dodavanje, prevlačenje za redosled, dupli klik =
+izmena, Delete = brisanje, Fajl…, Sitemap…) i <i>Obrađene stranice</i> (klik = rezultati samo za tu stranicu).</li>
+<li>Desno je panel <b>Nalazi</b>: svi problemi, upozorenja i informacije po kategorijama, sa filterima i pretragom.
+Klik na nalaz → ispod objašnjenje i rešenje, a u centru sve pogođene stranice sa svim parametrima.</li>
+<li>U centru, jezičak <b>Svi nalazi</b> prikazuje sve u jednoj listi. Klik na nalaz → tabela pogođenih stranica, a ispod
+<b>analiza izabrane stranice</b> — ključni parametri i <i>svi</i> nalazi za tu stranicu, sa rešenjem.</li>
+<li>Ostali jezičci (Meta pregled, Slike, Linkovi…) su detaljne tabele kao i ranije.</li>
+</ol>
+"""),
+    ("accounts", "Nalozi i licence", """
+<p>Pri prvom pokretanju pravite <b>svoj nalog</b> (ime, e-mail, lozinka). Prvi nalog na računaru je <b>administrator</b> i može
+da dodaje naloge, postavlja nove lozinke i menja uloge (Nalog → Upravljanje nalozima). Licenca je vezana za nalog.</p>
+<p><b>Developer</b> nalog ima pun pristup (bez ograničenja) i <b>Generator licenci</b>. Dobija se samo developerskim ključem:
+<code>python tools/fluxio_keygen.py vas@email.rs developer 3650</code>.</p>
+<p>„Zapamti prijavu“ preskače prijavu na tom računaru; „Odjavi se“ je u meniju naloga (gore desno).</p>
+"""),
     ("quality", "Kvalitet izrade sajta (tehnička revizija)", """
 <p>Modul <b>Kvalitet izrade</b> ocenjuje kako je sajt tehnički urađen — nezavisno od SEO-a — u šest oblasti:
 <b>Bezbednost</b> (HTTPS, HSTS, CSP i ostala zaglavlja, kolačići, zastarele biblioteke), <b>Server i HTTPS</b>

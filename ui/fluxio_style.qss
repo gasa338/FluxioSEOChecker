@@ -379,3 +379,24 @@ QListWidget#lstRecent { background: transparent; border: none; }
 QListWidget#lstRecent::item { padding: 8px 6px; border-bottom: 1px solid @line_soft; border-radius: 0; }
 QListWidget#lstRecent::item:selected { background: @accent_soft; color: @ink; border-radius: 8px; }
 QTableWidget#tblChecks QComboBox { padding: 1px 6px; min-height: 0; border-radius: 6px; margin: 2px; }
+
+/* ---------------- Analiza sajta: traka za početak, liste, nalazi ---------------- */
+QFrame#fxStartBar { background: @surface; border: none; border-bottom: 1px solid @line; }
+QFrame#fxStartBar QLabel { background: transparent; }
+QLineEdit#txtStartSite { min-height: 28px; font-size: 13.5px; }
+QPushButton#btnStartGo { min-height: 36px; padding: 0 20px; font-size: 13px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 @accent, stop:1 @accent2); border: none; color: #ffffff; }
+QPushButton#btnStartGo:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 @accent_hover, stop:1 @accent2); }
+QPushButton#btnStartGo:disabled { background: @accent_disabled; }
+QFrame#fxUrlPanel { background: @bg; border: none; border-bottom: 1px solid @line; }
+QFrame[fxDash="list"], QWidget[fxDash="list"] { background: @surface; border: 1px solid @line; border-radius: 12px; }
+QFrame[fxDash="list"] QLabel { background: transparent; border: none; }
+QListWidget#lstStartUrls { background: @surface2; border: 1px solid @line; border-radius: 8px; font-size: 12px; }
+QListWidget#lstStartUrls::item { padding: 3px 6px; }
+QListWidget#lstStartUrls::item:selected { background: @accent_soft; color: @ink; }
+QTreeWidget#treeFindings { border: none; border-radius: 0; font-size: 12.5px; }
+QTreeWidget#treeFindings::item { padding: 4px 2px; }
+QTextBrowser#txtFindingWhy, QTextBrowser#txtInspect { border: none; border-top: 1px solid @line; border-radius: 0; background: @surface; padding: 10px 14px; }
+QWidget[fxModule="true"]#FluxioMod_findpanel { border-left: 1px solid @line; }
+#fxFindHead { background: @surface2; border: none; border-bottom: 1px solid @line; }
+#fxFindHead QLabel { background: transparent; }

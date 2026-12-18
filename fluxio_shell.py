@@ -5,10 +5,12 @@ fluxIO systems — okvir aplikacije: jednostavan, fiksan raspored kao web kontro
   │ LOGO         │ ZAGLAVLJE: ☰ · pretraga · akciona traka · Dokumentacija ·      │
   │              │            Zajednica · obaveštenja · tema · nalog              │
   │ GLAVNI MENI  ├──────────────────────────────────────────────────────────────┤
-  │ (uvek tu)    │ SADRŽAJ izabrane stavke menija                                 │
-  │ Kontrolna    │   [Ulaz + URL-ovi]  │  jezičci modula te kategorije            │
-  │  tabla       │                     │  ────────────────────────────            │
-  │ kategorije…  │                     │  Detalji reda (samo kod tabela)          │
+  │ (uvek tu)    │ [Sajt …] [▶ Pokreni analizu]            [URL liste ▾]         │
+  │ Kontrolna    │ [URL-ovi za analizu]  [Obrađene stranice]   (sklopivo)         │
+  │  tabla       ├───────────────────────────────────────────┬──────────────────┤
+  │ kategorije…  │ jezičci modula (prvi: Svi nalazi)           │ NALAZI po        │
+  │              │ ───────────────────────────────             │ kategorijama +   │
+  │              │ Detalji reda / analiza stranice             │ objašnjenje      │
   │ Novi projekat│                                                               │
   │ Podrška…     │                                                               │
   │ Nadogradnja  │                                                               │
@@ -34,16 +36,18 @@ from fluxio_shared import fluxio_activity_list, fluxio_activity_unread, fluxio_l
 FLUXIO_WORKSPACES = [
     ("dashboard", "Kontrolna tabla", "dashboard", ["home"], "home"),
     ("analysis", "Analiza sajta", "activity",
-     ["input", "urls", "meta", "structure", "all_meta", "headings", "paragraphs", "links", "images", "assets",
-      "sitemap", "robots", "schema"], "meta"),
-    ("issues", "Ocena i problemi", "gauge", ["input", "urls", "overview", "summary"], "overview"),
-    ("quality", "Kvalitet izrade", "shield", ["input", "urls", "quality", "design"], "quality"),
-    ("speed", "Brzina i monitoring", "zap", ["input", "urls", "vitals", "monitor"], "vitals"),
-    ("visual", "Vizualizacije", "chart", ["urls", "charts"], "charts"),
+     ["findings", "meta", "structure", "all_meta", "headings", "paragraphs", "links", "images", "assets",
+      "sitemap", "robots", "schema", "findpanel"], "findings"),
+    ("issues", "Ocena i problemi", "gauge", ["overview", "summary"], "overview"),
+    ("quality", "Kvalitet izrade", "shield", ["quality", "design"], "quality"),
+    ("speed", "Brzina i monitoring", "zap", ["vitals", "monitor"], "vitals"),
+    ("visual", "Vizualizacije", "chart", ["charts"], "charts"),
     ("reports", "Izveštaji i ponude", "file", ["report"], "report"),
 ]
 FLUXIO_WS = {k: {"title": t, "icon": i, "modules": m, "raise": r} for k, t, i, m, r in FLUXIO_WORKSPACES}
-FLUXIO_SIDE_MODULES = ("input", "urls")          # levi panel sadržaja (zajednički za više kategorija)
+FLUXIO_SIDE_MODULES = ("input", "urls", "findpanel")   # nisu jezičci: Ulaz/URL-ovi su u traci za početak, panel nalaza desno
+FLUXIO_START_WS = {"analysis", "issues", "quality", "speed", "visual"}    # strane sa trakom „Pokreni analizu“
+FLUXIO_PANEL_WS = {"analysis"}                                           # strane sa panelom nalaza desno
 SIDE_W, SIDE_W_MIN = 248, 76
 
 
@@ -101,12 +105,8 @@ def fluxio_content(win):
         m["dock"] = FluxioPane(key)
         fluxio_compact(m["w"])
 
-    left = QSplitter(Qt.Orientation.Vertical)
-    left.setObjectName("fxLeftSplit")
-    left.setChildrenCollapsible(False)
-    for key in FLUXIO_SIDE_MODULES:
-        left.addWidget(mods[key]["w"])
-    left.setMinimumWidth(250)
+    from fluxio_startbar import fluxio_startbar
+    start = fluxio_startbar(win)
     stack = QStackedWidget()
     stack.setObjectName("fxPages")
     pages = {}
@@ -140,9 +140,17 @@ def fluxio_content(win):
     content = QSplitter(Qt.Orientation.Horizontal)
     content.setObjectName("fxContentSplit")
     content.setChildrenCollapsible(False)
-    content.addWidget(left)
     content.addWidget(right)
-    content.setStretchFactor(1, 1)
+    content.addWidget(mods["findpanel"]["w"])
+    content.setStretchFactor(0, 1)
+    content.setStretchFactor(1, 0)
+    root = QWidget()
+    root.setObjectName("fxContentRoot")
+    rv = QVBoxLayout(root)
+    rv.setContentsMargins(0, 0, 0, 0)
+    rv.setSpacing(0)
+    rv.addWidget(start)
+    rv.addWidget(content, 1)
 
     # Debug konzola — poseban prozor (Pomoć → Debug konzola, „Prikaži log“)
     dbg = QDialog(win)
@@ -151,13 +159,13 @@ def fluxio_content(win):
     dl.setContentsMargins(0, 0, 0, 0)
     dl.addWidget(mods["debug"]["w"])
     dbg.resize(980, 520)
-    fx["layout"] = {"left": left, "right": right, "content": content, "stack": stack, "pages": pages, "debug": dbg}
+    fx["layout"] = {"start": start, "right": right, "content": content, "stack": stack, "pages": pages, "debug": dbg}
     s = fx["settings"]
-    for name, sp, default in (("content", content, [330, 1100]), ("left", left, [300, 520]), ("right", right, [760, 150])):
-        st = s.value(f"ui/split_{name}")
+    for name, sp, default in (("main", content, [1060, 340]), ("right", right, [760, 150])):
+        st = s.value(f"ui/split2_{name}")
         if st is None or not sp.restoreState(st):
             sp.setSizes(default)
-    return content
+    return root
 
 
 def fluxio_compact(w):
@@ -180,8 +188,8 @@ def fluxio_compact(w):
 def fluxio_save_splitters():
     lay = fx.get("layout")
     if lay:
-        for name in ("content", "left", "right"):
-            fx["settings"].setValue(f"ui/split_{name}", lay[name].saveState())
+        for name, key in (("main", "content"), ("right", "right")):
+            fx["settings"].setValue(f"ui/split2_{name}", lay[key].saveState())
 
 
 def fluxio_workspace(key, raise_key=None, save=True):
@@ -190,11 +198,11 @@ def fluxio_workspace(key, raise_key=None, save=True):
     fx["workspace"] = key
     page = lay["pages"][key]
     mods = fx["modules"]
-    show_side = any(k in ws["modules"] for k in FLUXIO_SIDE_MODULES)
-    for k in FLUXIO_SIDE_MODULES:
-        mods[k]["w"].setVisible(k in ws["modules"])
-    lay["left"].setVisible(show_side)
+    lay["start"].setVisible(key in FLUXIO_START_WS)
+    mods["findpanel"]["w"].setVisible(key in FLUXIO_PANEL_WS)
     lay["stack"].setCurrentWidget(page)
+    from fluxio_startbar import fluxio_startbar_sync
+    fluxio_startbar_sync()
     target = raise_key if raise_key in ws["modules"] else ws["raise"]
     if isinstance(page, QTabWidget) and target in mods and page.indexOf(mods[target]["w"]) >= 0:
         page.setCurrentWidget(mods[target]["w"])
@@ -216,6 +224,11 @@ def fluxio_open_module(key):
         return
     if key == "details":
         fx["modules"]["details"]["w"].show()
+        return
+    if key in ("input", "urls"):                         # liste su u traci za početak analize
+        if fx.get("workspace") not in FLUXIO_START_WS:
+            fluxio_workspace("analysis")
+        fx["startbar"]["lists_btn"].setChecked(True)
         return
     cur = fx.get("workspace", "dashboard")
     if key in FLUXIO_WS[cur]["modules"]:
@@ -499,10 +512,26 @@ def fluxio_header(win):
     account.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
     account.setIconSize(QSize(34, 34))
     account.setLayoutDirection(Qt.LayoutDirection.RightToLeft)       # tekst levo, avatar desno (kao na slici)
+    import dialogs.fluxio_dlg_account as da
     acc_menu = QMenu(win)
+    acc_items = {"my": acc_menu.addAction("Moj nalog…", lambda: da.fluxio_dlg_my_account(win)),
+                 "manage": acc_menu.addAction("Upravljanje nalozima…", lambda: da.fluxio_dlg_accounts(win)),
+                 "keygen": acc_menu.addAction("Generator licenci…", lambda: da.fluxio_dlg_keygen(win))}
+    acc_menu.addSeparator()
     for act in (win.actLicense, win.actLicenseBuy, None, win.actProjectSettings, win.actUpdates, None, win.actAbout,
-                win.actDebug, None, win.actExit):
+                win.actDebug, None):
         acc_menu.addSeparator() if act is None else acc_menu.addAction(act)
+    acc_items["logout"] = acc_menu.addAction("Odjavi se", da.fluxio_logout)
+    acc_menu.addAction(win.actExit)
+
+    def acc_visibility():
+        import fluxio_accounts as fa
+        a = fx.get("account")
+        acc_items["my"].setVisible(bool(a))
+        acc_items["logout"].setVisible(bool(a))
+        acc_items["manage"].setVisible(fa.fluxio_can(a, "manage_accounts"))
+        acc_items["keygen"].setVisible(fa.fluxio_can(a, "keygen"))
+    acc_menu.aboutToShow.connect(acc_visibility)
     account.setMenu(acc_menu)
     account.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
     sep = QFrame()
@@ -578,11 +607,18 @@ def fluxio_account_refresh():
     sh = fx.get("shell")
     if not sh:
         return
+    import fluxio_accounts as fa
     lic = fluxio_license()
-    email = lic.get("email") or ""
-    name = email.split("@")[0].replace(".", " ").replace("_", " ").title() if email else FLUXIO_COMPANY_INFO["name"]
+    acc = fx.get("account")
+    email = (acc or {}).get("email") or lic.get("email") or ""
+    name = (acc or {}).get("name") or (email.split("@")[0].replace(".", " ").replace("_", " ").title() if email
+                                       else FLUXIO_COMPANY_INFO["name"])
     initials = "".join(x[0] for x in name.split()[:2]) or "FX"
-    short = {"free": "Besplatna", "trial": "Pro · probni", "pro": "Pro", "agency": "Agency"}.get(lic["tier"], lic["label"])
+    short = {"free": "Besplatna", "trial": "Pro · probni", "pro": "Pro", "agency": "Agency",
+             "developer": "Developer"}.get(lic["tier"], lic["label"])
+    role = fa.fluxio_effective_role(acc)
+    if role == "admin":
+        short += " · admin"
     sh["account"].setText(f"{name}\n{short}")
     sh["account"].setIcon(QIcon(fluxio_avatar(initials, 34)))
     sh["account"].setToolTip(f"{name} · {lic['label']}" + (f" · {email}" if email else ""))
