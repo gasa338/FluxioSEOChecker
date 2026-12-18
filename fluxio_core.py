@@ -1430,8 +1430,10 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
         r = session.get(url, timeout=FLUXIO_TIMEOUT, allow_redirects=True)
     except requests.RequestException as e:
         fluxio_log.warning("Stranica %s: %s", url, e)
-        meta.update({"Status": "Greška", "Indeksabilnost": "Ne-indeksabilna (greška konekcije)",
-                     "Problemi": f"Greška konekcije: {e.__class__.__name__}"})
+        stopped = e.__class__.__name__ == "FluxioStopped"           # analiza zaustavljena / server preopterećen
+        meta.update({"Status": "Nije analizirano" if stopped else "Greška",
+                     "Indeksabilnost": "Nepoznato (nije analizirano)" if stopped else "Ne-indeksabilna (greška konekcije)",
+                     "Problemi": f"Nije analizirano: {e}" if stopped else f"Greška konekcije: {e.__class__.__name__}"})
         return out
     final = r.url
     meta["Vreme (ms)"] = int((time.time() - t0) * 1000)
@@ -1894,8 +1896,8 @@ def fluxio_crawl(urls, threads=4, on_item=lambda o: None, on_progress=lambda i, 
     fpol.fluxio_polite_begin(threads, delay_ms / 1000.0, stop, log)
     user_stop = stop
     stop = lambda: user_stop() or bool(fpol.fluxio_polite_report()[1])     # i kad server javi preopterećenje
-    log(f"Tempo: najviše {max(1, threads)} istovremenih zahteva po sajtu"
-        + (f", pauza {delay_ms} ms" if delay_ms else "") + " (automatski usporava ako server javi opterećenje).")
+    log(f"Tempo: {max(1, threads)} stranica paralelno, najviše {fpol.FLUXIO_POLITE['max_conn']} istovremenih zahteva po sajtu"
+        + (f", pauza {delay_ms} ms" if delay_ms else "") + " — usporava samo ako server javi opterećenje.")
     try:
         res = fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project, fpol)
         res["overload"], res["blocked"] = fpol.fluxio_polite_report()
@@ -1938,8 +1940,7 @@ def fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent,
             cd = fluxio_robots_crawl_delay(robots[base])
             if cd:
                 cd = min(cd, 10.0)
-                fpol.fluxio_polite_delay(urlparse(base).netloc.lower(), cd)
-                log(f"robots.txt traži Crawl-delay: {cd:g} s — poštujem ga.")
+                fpol.fluxio_polite_delay(urlparse(base).netloc.lower(), cd, "robots.txt traži Crawl-delay — poštujem ga")
     if project and project.get("scope", {}).get("respect_robots"):
         blocked = [u for u in urls if not fluxio_robots_check(robots.get(fluxio_base(u)), "googlebot", fluxio_path(u))[0]]
         if blocked:

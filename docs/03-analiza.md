@@ -74,26 +74,43 @@ spor odziv 1500 ms, tanak sadržaj 300 reči, teška stranica 3072 KB. Menjaju s
 
 ## Zaštita servera koji se analizira (fluxio_polite.py)
 
-Deljeni hosting (CloudLinux LVE, LiteSpeed, Imunify360) ograničava broj istovremenih PHP procesa, CPU, memoriju i IO
-po nalogu. Kad analiza to premaši, u cPanel-u → *Resource Usage* rastu **faults**, server vraća **508 Resource Limit
-Is Reached**, 503 ili 429, a Imunify može privremeno da blokira IP. Ranije je aplikacija mogla da pošalje i
-niti × 10 istovremenih zahteva istom sajtu, a svaku sliku je preuzimala celu.
+Većina servera nema problem sa analizom i tada se radi **punom brzinom**. Deljeni hosting (CloudLinux LVE, LiteSpeed,
+Imunify360) ograničava broj istovremenih PHP procesa, CPU, memoriju i IO po nalogu. Kad analiza to premaši, u cPanel-u
+→ *Resource Usage* rastu **faults**, server vraća **508 Resource Limit Is Reached**, 503 ili 429, a Imunify može
+privremeno da blokira IP. Aplikacija zato **usporava tek kada server to javi** i o tome uvek obaveštava korisnika.
 
-Sada sve `requests` sesije (`fluxio_core.fluxio_session` → `FluxioSession`) idu kroz **kapiju po domenu**, zajedničku
-za ceo proces (analiza, pronalaženje stranica, pregled i preuzimanje slika, monitoring):
+Sve `requests` sesije (`fluxio_core.fluxio_session` → `FluxioSession`) idu kroz **kapiju po domenu**, zajedničku za ceo
+proces (analiza, pronalaženje stranica, pregled i preuzimanje slika, monitoring):
 
 | Mera | Vrednost |
 |---|---|
-| Istovremeni zahtevi prema domenu | najviše **Niti** (traka, 1–16; podrazumevano 4) |
-| Pauza između početaka zahteva | `scope.delay_ms` — Podešavanja projekta → Obim → **Pauza** (0–10 000 ms) |
+| Stranice paralelno | **Niti** (traka, 1–16; podrazumevano 4) |
+| Istovremeni zahtevi prema domenu | najviše Niti × 3 (`FLUXIO_CONN_PER_THREAD`) — stranice + slike/CSS/JS |
+| Pauza između početaka zahteva | `scope.delay_ms` — Podešavanja projekta → Obim → **Pauza** (podrazumevano 0) |
 | Crawl-delay iz robots.txt | poštuje se kada je uključeno „Poštuj robots.txt“ (najviše 10 s) |
 | Slike | `Range: bytes=0-131071` — samo zaglavlje za dimenzije, veličina iz `Content-Range` (≈ 80 % manje prenosa) |
 | Preopterećenje (429, 503, 508, 509, 52x, isteklo vreme, prekinuta veza) | poštuje `Retry-After`, prepolovi broj veza, udvostruči pauzu (do 8 s), ponovi zahtev (do 2×) |
 | Oporavak | posle 10 uspešnih zahteva: +1 veza, pauza / 2 (do zadatih vrednosti) |
-| Server stalno preopterećen | posle 6 udara na najsporijem tempu analiza se **zaustavlja** + poruka korisniku |
+| Server stalno preopterećen | posle 6 udara na najsporijem tempu analiza se **zaustavlja** |
+| Sporo odgovara (prosek poslednjih 20 > 3 s) | samo obaveštenje, bez usporavanja |
 
-Talas odgovora na zahteve poslate pre poslednjeg usporavanja se samo broji (ne usporava dodatno). Na kraju analize
-log i statusna traka prikazuju koliko je puta server javio opterećenje (`fluxio_crawl` vraća `overload`, `blocked`).
+Talas odgovora na zahteve poslate pre poslednjeg usporavanja se samo broji (ne usporava dodatno).
+Ograničenje važi do prijema zaglavlja odgovora; telo (npr. slika pri preuzimanju) se čita posle toga.
 
-Preporuka za mali sajt na deljenom hostingu: Niti 1–2, Pauza 500–1000 ms. Ograničenje važi do prijema zaglavlja
-odgovora; telo (npr. slika pri preuzimanju) se čita posle toga.
+### Prozor napretka (dialogs/fluxio_dlg_progress.py)
+
+Otvara se pri pokretanju analize (isključivo: „Otvori pri svakoj analizi“, `progress/auto`), nije modalan — **Zatvori**
+ga sakriva, a analiza nastavlja. Ponovo: klik na status ili traku napretka u zaglavlju.
+
+- Napredak: stranice n / N, proteklo vreme, procena preostalog, stranica u minuti; **Zaustavi**.
+- Kartica **Server** (osvežava se na 0,5 s iz `fluxio_polite_state()`): zeleno „odgovara normalno“ / žuto „javio
+  opterećenje — usporeno“ ili „sporo odgovara“ / crveno „zaustavljeno“; broj zahteva, prosečan odziv, poslednji kôd,
+  trenutni i zadati tempo, odbrojavanje do nastavka.
+- Kad server javi opterećenje: objašnjenje šta se desilo i šta je aplikacija uradila, dugme **Primeni preporuku za
+  ovaj projekat** (Niti 2, Pauza 800 ms — važi od sledeće analize). Prvo opterećenje u analizi otvara prozor ako je
+  bio zatvoren, upisuje se u Aktivnost (zvonce), a status u zaglavlju dobija „⚠ Server usporen“.
+- **Više informacija**: *Stranice* (status, odziv, broj problema; dvoklik otvara stranicu u aplikaciji), *Server*
+  (događaji: Usporeno / Oporavak / Zaustavljeno / Sporo — `fluxio_polite_events()`), *Log*.
+- Na kraju: status u zaglavlju dobija dodatak (npr. „⚠ Server je 2× javio opterećenje — analiza je bila usporena“).
+
+Preporuka za mali sajt na deljenom hostingu: Niti 1–2, Pauza 500–1000 ms.

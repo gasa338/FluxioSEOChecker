@@ -94,19 +94,29 @@ def fluxio_start():
         return fc.fluxio_crawl(urls, threads, worker.fluxio_item.emit, worker.fluxio_progress.emit,
                                lambda: worker.stop, worker.fluxio_log.emit, ua, lic["limits"]["urls"], project)
 
-    fluxio_run(job, fluxio_on_done, fluxio_on_item, fluxio_on_progress)
+    from dialogs.fluxio_dlg_progress import fluxio_progress_begin, fluxio_progress_dialog
+    fx["server_alert"] = None
+    fluxio_progress_begin(urls, threads, int(project["scope"].get("delay_ms", 0) or 0))
+    worker = fluxio_run(job, fluxio_on_done, fluxio_on_item, fluxio_on_progress)
+    worker.fluxio_log.connect(fluxio_progress_dialog().fluxio_log)
 
 
 def fluxio_on_item(obj):
+    from dialogs.fluxio_dlg_progress import fluxio_progress_dialog
+    dlg = fluxio_progress_dialog(create=False)
     if obj.get("kind") == "robots":
         fx["robots"].update(obj["data"])
         fx["skipped"] = obj.get("skipped", [])
         fx["savebar"].progressBar.setMaximum(max(1, len(obj["urls"])))
+        if dlg:
+            dlg.fluxio_set_total(len(obj["urls"]))
         return
     if obj.get("kind") == "site":
         fx["site"].update(obj["data"])
         return
     url = obj["url"]
+    if dlg:
+        dlg.fluxio_page(obj)
     fx["pages"][url] = obj
     fx["order"].append(url)
     urls = fx["modules"].get("urls")
@@ -119,7 +129,11 @@ def fluxio_on_progress(i, n, url):
     sb = fx["savebar"]
     sb.progressBar.setMaximum(n)
     sb.progressBar.setValue(i)
-    fluxio_status(f"Analizirano {i} / {n} — {url}")
+    from dialogs.fluxio_dlg_progress import fluxio_progress_dialog, fluxio_server_prefix
+    dlg = fluxio_progress_dialog(create=False)
+    if dlg:
+        dlg.fluxio_progress(i, n)
+    fluxio_status(f"{fluxio_server_prefix()}Analizirano {i} / {n} — {url}")
 
 
 def fluxio_on_done(result):
@@ -127,11 +141,16 @@ def fluxio_on_done(result):
     if result.get("error"):
         QMessageBox.warning(fx["win"], "Greška", result["error"])
     fc.fluxio_postprocess(fluxio_pages())
-    stopped = fx["worker"].stop if fx["worker"] else False
+    stopped = (fx["worker"].stop if fx["worker"] else False) or bool(result.get("blocked"))
     sb = fx["savebar"]
     sb.progressBar.setValue(sb.progressBar.maximum())
-    fluxio_status(f"{'Zaustavljeno' if stopped else 'Gotovo'} — analizirano {len(fx['order'])} URL-ova.", "done")
-    fluxio_overload_notice(result)
+    from dialogs.fluxio_dlg_progress import fluxio_header_alert, fluxio_progress_dialog
+    dlg = fluxio_progress_dialog(create=False)
+    if dlg:
+        dlg.fluxio_end(result, stopped)
+    fluxio_header_alert(None)
+    fluxio_status(f"{'Zaustavljeno' if stopped else 'Gotovo'} — analizirano {len(fx['order'])} URL-ova."
+                  + fluxio_overload_notice(result), "done")
     urls = fx["modules"].get("urls")
     if urls:
         urls["mod"].fluxio_rebuild(urls["w"])
@@ -142,20 +161,16 @@ def fluxio_on_done(result):
 
 
 def fluxio_overload_notice(result):
-    """Server je tokom analize javljao preopterećenje (429/503/508, prekidi) — obavesti korisnika."""
+    """Dodatak statusu na kraju analize kad je server javljao preopterećenje (detalji: prozor napretka)."""
     over, blocked = result.get("overload") or {}, result.get("blocked") or []
     if not over:
-        return
-    hosts = ", ".join(f"{h} ({n}×)" for h, n in over.items())
+        return ""
     if blocked:
-        QMessageBox.warning(fx["win"], "Server je preopterećen",
-                            f"Server je tokom analize javljao preopterećenje: {hosts}.\n\n"
-                            "Analiza je zaustavljena da ne bi dodatno opteretila sajt (deljeni hosting ima ograničenja "
-                            "procesa/CPU — tzv. „faults“).\n\nPredlog: sačekajte nekoliko minuta, smanjite broj niti na 1–2 "
-                            "i u Podešavanjima projekta postavite Pauzu (npr. 500–1000 ms).")
-    else:
-        fluxio_status(f"Server je javio opterećenje ({hosts}) — analiza je automatski usporena. "
-                      "Za ovaj sajt smanjite niti ili dodajte Pauzu u podešavanjima projekta.", "done")
+        from dialogs.fluxio_dlg_progress import fluxio_progress_show
+        fluxio_progress_show()
+        return " ⚠ Server je preopterećen — analiza je zaustavljena (klik za detalje)."
+    n = sum(over.values())
+    return f" ⚠ Server je {n}× javio opterećenje — analiza je bila usporena (klik za detalje)."
 
 
 def fluxio_stop():

@@ -34,6 +34,7 @@
 |---|---|---|
 | Traka za početak | `fluxio_startbar.py` | Sajt + Enter/▶ = ceo sajt (sitemap → analiza); lista prazna/drugi domen → nova analiza |
 | URL-ovi za analizu | `fluxio_startbar.py` | urednik nad `Ulaz.txtUrls`: prevlačenje, ↑↓, dupli klik/F2, Delete, Fajl…, Sitemap… |
+| Prozor napretka | `dialogs/fluxio_dlg_progress.py` | otvara se pri analizi; napredak, stanje servera, preporuka, Stranice/Server/Log; klik na status u zaglavlju ga ponovo otvara — vidi [03-analiza](03-analiza.md#prozor-napretka-dialogsfluxio_dlg_progresspy) |
 | Obrađene stranice | `modules/fluxio_mod_urls.py` | klik = filtrira sve module na tu stranicu |
 | Svi nalazi | `modules/fluxio_mod_findings.py` | lista → klik → pogođene stranice (svi parametri) → analiza stranice ispod |
 | Panel nalaza | `modules/fluxio_mod_findpanel.py` | kategorije, filteri Kritično/Upozorenja/Info, pretraga, objašnjenje i rešenje |

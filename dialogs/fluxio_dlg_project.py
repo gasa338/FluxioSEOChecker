@@ -57,7 +57,7 @@ def fluxio_dlg_project(parent=None, title=None):
 def fluxio_add_delay_spin(d):
     """„Pauza (ms)“ odmah iza broja niti (u istom redu .ui rasporeda)."""
     from PyQt6.QtWidgets import QBoxLayout, QLabel
-    d.spinThreadsP.setToolTip("Najviše istovremenih zahteva prema sajtu. Za deljeni hosting 1–3.")
+    d.spinThreadsP.setToolTip("Stranice paralelno (zahteva prema sajtu najviše niti × 3). Za osetljiv deljeni hosting 1–2.")
     d.spinDelayP = QSpinBox()
     d.spinDelayP.setRange(0, 10000)
     d.spinDelayP.setSingleStep(100)
