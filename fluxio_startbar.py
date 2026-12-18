@@ -62,7 +62,16 @@ def fluxio_startbar(win):
     btn_stop = fluxio_btn("Zaustavi", tip="Zaustavi analizu")
     btn_lists = fluxio_btn("URL liste ▾", tip="Prikaži / sakrij listu URL-ova za analizu i obrađene stranice")
     btn_lists.setCheckable(True)
-    for wdg, st in ((lbl, 0), (site, 1), (btn_find, 0), (inp.cmbUserAgent, 0), (btn_go, 0), (btn_stop, 0), (btn_lists, 0)):
+    thr_lbl = QLabel("Niti")
+    thr_lbl.setProperty("fxRole", "muted")
+    threads = fx["savebar"].spinThreads                 # broj niti je ovde, pored „Pokreni analizu“ (ne u zaglavlju)
+    threads.setParent(bar)
+    threads.setToolTip("Najviše istovremenih zahteva prema sajtu (1–16), uključujući slike i CSS.\n"
+                       "Deljeni hosting: 1–3. Ako server javi opterećenje (429/503/508), analiza sama usporava.\n"
+                       "Pauza između zahteva: Podešavanja projekta.")
+    threads.setMinimumWidth(56)
+    for wdg, st in ((lbl, 0), (site, 1), (btn_find, 0), (inp.cmbUserAgent, 0), (thr_lbl, 0), (threads, 0), (btn_go, 0),
+                    (btn_stop, 0), (btn_lists, 0)):
         h.addWidget(wdg, st)
     v.addWidget(bar)
 

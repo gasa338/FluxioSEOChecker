@@ -161,7 +161,10 @@ FLUXIO_BG_ATTRS = ("data-bg", "data-background", "data-background-image", "data-
 # ---------------------------------------------------------------------------
 
 def fluxio_session(user_agent=None):
-    s = requests.Session()
+    """Sesija čiji zahtevi prolaze kroz kapiju domena (fluxio_polite): ograničen broj istovremenih zahteva,
+    pauza i automatsko usporavanje kad server javi preopterećenje — analiza ne sme da obori sajt."""
+    from fluxio_polite import FluxioSession
+    s = FluxioSession()
     s.headers.update({"User-Agent": user_agent or FLUXIO_UA,
                       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                       "Accept-Language": "sr,en;q=0.8"})
@@ -324,7 +327,22 @@ def fluxio_robots_parse(text):
             cur["rules"].append((k == "allow", v))
         elif k == "sitemap" and v:
             sitemaps.append(v)
+        elif k == "crawl-delay" and cur is not None:
+            try:
+                cur["delay"] = float(v.replace(",", "."))
+            except ValueError:
+                pass
     return {"groups": groups, "sitemaps": sitemaps}
+
+
+def fluxio_robots_crawl_delay(info):
+    """Crawl-delay za našu grupu (googlebot) ili * — None ako ga nema."""
+    groups = ((info or {}).get("parsed") or {}).get("groups", [])
+    for want in ("googlebot", "*"):
+        for g in groups:
+            if want in g.get("agents", []) and g.get("delay"):
+                return g["delay"]
+    return None
 
 
 def fluxio_robots_rules(parsed, agent):
@@ -616,24 +634,84 @@ def fluxio_sitemap_discover(session, site, log=lambda m: None, stop=lambda: Fals
 # Mrežne provere asseta (slike, CSS, JS, fontovi…)
 # ---------------------------------------------------------------------------
 
-def fluxio_check_asset(session, url, image=False):
+FLUXIO_IMG_PEEK = 128 * 1024     # koliko bajtova slike čitamo za dimenzije (Range)
+FLUXIO_IMG_ACCEPT = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+
+
+def fluxio_asset_req_headers(page, url, image=False):
+    """Zaglavlja kao u pregledaču kada stranica učitava resurs.
+
+    Referer (pravilo strict-origin-when-cross-origin): isti sajt → cela adresa stranice, drugi domen → samo
+    https://domen/, https → http → ništa. Bez Referer-a sajtovi sa zaštitom od hotlinkovanja (Solid/iThemes Security,
+    .htaccess, Cloudflare Hotlink Protection, LiteSpeed) vraćaju 403 za slike, iako ih pregledač normalno prikazuje."""
+    h = {"Accept": FLUXIO_IMG_ACCEPT} if image else {}
+    if not page or not page.startswith(("http://", "https://")) or not url.startswith(("http://", "https://")):
+        return h
+    p, a = urlparse(page), urlparse(url)
+    if p.scheme == "https" and a.scheme == "http":
+        return h
+    if (p.scheme, p.netloc.lower()) == (a.scheme, a.netloc.lower()):
+        h["Referer"] = urldefrag(page)[0]
+    else:
+        h["Referer"] = f"{p.scheme}://{p.netloc}/"
+    return h
+
+
+def fluxio_get_asset(session, url, page="", image=False, method="get", extra=None, **kw):
+    """GET/HEAD resursa sa zaglavljima pregledača. Ako server ipak vrati 401/403, pokuša se još jednom
+    sa drugačijim Referer-om (bez njega / samo domen) — neki sajtovi blokiraju baš strani Referer."""
+    kw.setdefault("timeout", FLUXIO_TIMEOUT)
+    if method == "head":
+        kw.setdefault("allow_redirects", True)
+    headers = fluxio_asset_req_headers(page, url, image)
+    headers.update(extra or {})
+    r = getattr(session, method)(url, headers=headers, **kw)
+    if r.status_code in (401, 403) and method == "get":
+        alt = dict(headers)
+        if "Referer" in alt:
+            alt.pop("Referer")
+        elif url.startswith(("http://", "https://")):
+            alt["Referer"] = "{0.scheme}://{0.netloc}/".format(urlparse(url))
+        r2 = session.get(url, headers=alt, **kw)
+        if r2.status_code < 400:
+            r.close()
+            return r2
+        r2.close()
+    return r
+
+
+def fluxio_check_asset(session, url, image=False, page=""):
     info = {"status": "", "bytes": None, "ctype": "", "dims": None, "cache": "", "expires": "", "enc": ""}
     try:
         if image and FLUXIO_HAS_PIL and not url.lower().split("?")[0].endswith(".svg"):
-            r = session.get(url, timeout=FLUXIO_TIMEOUT, stream=True)
-            info["status"] = r.status_code
+            # Samo početak fajla (Range): za dimenzije je dovoljno zaglavlje slike, a veličina se čita iz
+            # Content-Range / Content-Length — ne preuzimamo cele slike (štedi server i protok).
+            r = fluxio_get_asset(session, url, page, True, extra={"Range": f"bytes=0-{FLUXIO_IMG_PEEK - 1}"}, stream=True)
+            if r.status_code == 416:                       # prazan fajl / server ne voli Range
+                r.close()
+                r = fluxio_get_asset(session, url, page, True, stream=True)
+            ok = r.status_code in (200, 206)
+            info["status"] = 200 if r.status_code == 206 else r.status_code
             info["ctype"] = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            cl = r.headers.get("Content-Length")
+            total = None
+            if r.status_code == 206:
+                m = re.search(r"/(\d+)\s*$", r.headers.get("Content-Range", ""))
+                total = int(m.group(1)) if m else None
+            elif cl and cl.isdigit() and not r.headers.get("Content-Encoding"):
+                total = int(cl)
             data = b""
-            if r.status_code == 200:
+            if ok:
+                # 206 → već ograničeno; 200 sa poznatom veličinom → dovoljno je zaglavlje; 200 bez veličine → ceo fajl
+                cap = FLUXIO_IMG_PEEK if (r.status_code == 206 or total) else 15 * 1024 * 1024
                 for chunk in r.iter_content(65536):
                     data += chunk
-                    if len(data) > 15 * 1024 * 1024:
+                    if len(data) >= cap:
                         break
             r.close()
             fluxio_asset_headers(info, r)
-            if r.status_code == 200:
-                cl = r.headers.get("Content-Length")
-                info["bytes"] = int(cl) if cl and cl.isdigit() else (len(data) if data else None)
+            if ok:
+                info["bytes"] = total if total is not None else (len(data) if data else None)
             if data and "svg" not in info["ctype"]:
                 try:
                     with Image.open(io.BytesIO(data)) as im:
@@ -641,9 +719,9 @@ def fluxio_check_asset(session, url, image=False):
                 except Exception:
                     pass
         else:
-            r = session.head(url, timeout=FLUXIO_TIMEOUT, allow_redirects=True)
-            if r.status_code in (403, 405, 501) or (r.status_code == 200 and not r.headers.get("Content-Length")):
-                r = session.get(url, timeout=FLUXIO_TIMEOUT, stream=True)
+            r = fluxio_get_asset(session, url, page, image, method="head")
+            if r.status_code in (401, 403, 405, 501) or (r.status_code == 200 and not r.headers.get("Content-Length")):
+                r = fluxio_get_asset(session, url, page, image, stream=True)
                 data = b""
                 if r.status_code == 200:
                     for chunk in r.iter_content(65536):
@@ -669,14 +747,14 @@ def fluxio_asset_headers(info, r):
     info["enc"] = r.headers.get("Content-Encoding", "")
 
 
-def fluxio_fetch_css(session, url, cache, lock):
+def fluxio_fetch_css(session, url, cache, lock, page=""):
     key = "css:" + url
     with lock:
         if key in cache:
             return cache[key]
     text = ""
     try:
-        r = session.get(url, timeout=FLUXIO_TIMEOUT)
+        r = fluxio_get_asset(session, url, page)
         if r.status_code == 200 and len(r.content) < 4 * 1024 * 1024:
             text = r.text
     except requests.RequestException as e:
@@ -860,7 +938,7 @@ def fluxio_collect_images(soup, body, final, style_blocks, css_files, session, c
             if used is not False:
                 add(u, "Pozadina (<style>)", None, sel[:120] + ("" if used else "  (selektor nepotvrđen)"), bg_status)
     for css_url in css_files:
-        css = fluxio_fetch_css(session, css_url, cache, lock)
+        css = fluxio_fetch_css(session, css_url, cache, lock, final)
         for sel, u in fluxio_css_backgrounds(css):
             used = fluxio_selector_used(soup, sel)
             if used is not False:
@@ -1564,7 +1642,7 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
     # --- Slike (sve vrste) + fontovi iz CSS-a
     images = fluxio_collect_images(soup, body, final, style_blocks, css_files, session, cache, lock)
     for css_url in css_files:
-        for fu in fluxio_css_fonts(fluxio_fetch_css(session, css_url, cache, lock)):
+        for fu in fluxio_css_fonts(fluxio_fetch_css(session, css_url, cache, lock, final)):
             asset_items.append({"url": urljoin(css_url, fu), "tip": "Font", "load": "@font-face", "pos": "CSS"})
     for css in style_blocks:
         for fu in fluxio_css_fonts(css):
@@ -1573,7 +1651,7 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
         faces = no_disp = 0
         unmin = []
         for css_url in css_files:
-            css = fluxio_fetch_css(session, css_url, cache, lock)
+            css = fluxio_fetch_css(session, css_url, cache, lock, final)
             f, n = fluxio_font_display(css)
             faces, no_disp = faces + f, no_disp + n
             if css and not fluxio_css_minified(css):
@@ -1586,7 +1664,7 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
     if out.get("design"):
         try:
             from fluxio_design import fluxio_design_css
-            items = [(u, fluxio_fetch_css(session, u, cache, lock)) for u in css_files] + [("style", "\n".join(style_blocks))]
+            items = [(u, fluxio_fetch_css(session, u, cache, lock, final)) for u in css_files] + [("style", "\n".join(style_blocks))]
             fluxio_design_css(out["design"], items, soup, fluxio_text(body), fluxio_selector_used, cache, lock)
         except Exception:
             fluxio_log.exception("Dizajn i kod (CSS): %s", url)
@@ -1597,7 +1675,7 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
         with lock:
             if u in cache:
                 return cache[u]
-        res = fluxio_check_asset(session, u, is_img)
+        res = fluxio_check_asset(session, u, is_img, final)
         with lock:
             cache[u] = res
         return res
@@ -1810,6 +1888,27 @@ def fluxio_crawl(urls, threads=4, on_item=lambda o: None, on_progress=lambda i, 
     project: obim analize (include/exclude/parametri/robots/max) i pragovi iz fluxio_project."""
     if project:
         FLUXIO_LIMITS.update(project.get("limits", {}))
+    import fluxio_polite as fpol
+    scope = (project or {}).get("scope", {})
+    delay_ms = int(scope.get("delay_ms", 0) or 0)
+    fpol.fluxio_polite_begin(threads, delay_ms / 1000.0, stop, log)
+    user_stop = stop
+    stop = lambda: user_stop() or bool(fpol.fluxio_polite_report()[1])     # i kad server javi preopterećenje
+    log(f"Tempo: najviše {max(1, threads)} istovremenih zahteva po sajtu"
+        + (f", pauza {delay_ms} ms" if delay_ms else "") + " (automatski usporava ako server javi opterećenje).")
+    try:
+        res = fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project, fpol)
+        res["overload"], res["blocked"] = fpol.fluxio_polite_report()
+        return res
+    finally:
+        over, blocked = fpol.fluxio_polite_report()
+        for host, n in over.items():
+            log(f"{host}: server je {n}× javio opterećenje"
+                + (" — analiza je zaustavljena da ne bi opteretila sajt." if host in blocked else " — tempo je bio usporen."))
+        fpol.fluxio_polite_end()
+
+
+def fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project, fpol):
     session = fluxio_session(user_agent)
     expanded = []
     for u in urls:
@@ -1835,6 +1934,12 @@ def fluxio_crawl(urls, threads=4, on_item=lambda o: None, on_progress=lambda i, 
             break
         log(f"robots.txt: {base}")
         robots[base] = fluxio_robots_fetch(session, base)
+        if project and project.get("scope", {}).get("respect_robots"):
+            cd = fluxio_robots_crawl_delay(robots[base])
+            if cd:
+                cd = min(cd, 10.0)
+                fpol.fluxio_polite_delay(urlparse(base).netloc.lower(), cd)
+                log(f"robots.txt traži Crawl-delay: {cd:g} s — poštujem ga.")
     if project and project.get("scope", {}).get("respect_robots"):
         blocked = [u for u in urls if not fluxio_robots_check(robots.get(fluxio_base(u)), "googlebot", fluxio_path(u))[0]]
         if blocked:

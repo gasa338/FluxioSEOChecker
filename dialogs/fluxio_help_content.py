@@ -88,6 +88,16 @@ Klik na nalaz → ispod objašnjenje i rešenje, a u centru sve pogođene strani
 <li>Ostali jezičci (Meta pregled, Slike, Linkovi…) su detaljne tabele kao i ranije.</li>
 </ol>
 """),
+    ("imagesdl", "Preuzimanje slika sa sajta (backup)", """
+<p>Analiza sajta → jezičak <b>Slike</b> → <b>Preuzmi sve slike…</b> (ili ☰ → Fajl → Preuzmi sve slike sa sajta…):</p>
+<ul>
+<li><b>Po stranicama</b> — svaka stranica u svom folderu (<code>001-pocetna</code>, <code>002-o-nama</code>…).</li>
+<li><b>Sve u jedan folder</b> — svaka slika samo jednom.</li>
+<li>Uz slike se upisuje <code>slike.csv</code>: fajl, URL, stranice, tip, ALT, veličina, status.</li>
+</ul>
+<p>Pojedinačno: izaberite redove u tabeli (Ctrl/Shift + klik) → <b>Preuzmi izabrane</b>, ili jednu sliku → <b>Sačuvaj sliku…</b>
+u panelu pregleda. Opcije: pozadinske slike, ikonice i SVG, samo izabrana stranica.</p>
+"""),
     ("accounts", "Nalozi i licence", """
 <p>Pri prvom pokretanju pravite <b>svoj nalog</b> (ime, e-mail, lozinka). Prvi nalog na računaru je <b>administrator</b> i može
 da dodaje naloge, postavlja nove lozinke i menja uloge (Nalog → Upravljanje nalozima). Licenca je vezana za nalog.</p>

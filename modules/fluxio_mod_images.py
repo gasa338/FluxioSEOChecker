@@ -8,7 +8,6 @@ import base64
 import html
 import io
 
-import requests
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QGuiApplication, QPixmap
 from PyQt6.QtWidgets import QDialog, QLabel, QScrollArea, QVBoxLayout
@@ -32,8 +31,80 @@ def fluxio_setup(w):
     w.btnImgOpen.clicked.connect(lambda: fluxio_open_full(w))
     w.btnImgBrowser.clicked.connect(lambda: w.current and fluxio_open_url(w.current))
     w.btnImgCopy.clicked.connect(lambda: QGuiApplication.clipboard().setText(w.current))
-    for b in (w.btnImgOpen, w.btnImgBrowser, w.btnImgCopy):
+    # preuzimanje slika: sve (po stranicama / jedan folder), izabrani redovi, jedna slika
+    from PyQt6.QtGui import QAction
+    from PyQt6.QtWidgets import QPushButton
+    lay = w.btnCsv.parentWidget().layout()
+    for text, slot, tip, variant in (
+            ("Preuzmi izabrane", lambda: fluxio_download_selected(w), "Preuzmi slike iz izabranih redova (Ctrl/Shift + klik)", "ghost"),
+            ("Preuzmi sve slike…", lambda: fluxio_download_all(), "Backup svih slika sa sajta — po stranicama ili u jedan folder", "accent")):
+        btn = QPushButton(text)
+        btn.setProperty("fxVariant", variant)
+        btn.setProperty("fxSize", "sm")
+        btn.setToolTip(tip)
+        btn.clicked.connect(slot)
+        lay.insertWidget(lay.indexOf(w.btnCsv), btn)
+    w.btnImgSave = QPushButton("Sačuvaj sliku…")
+    w.btnImgSave.setProperty("fxVariant", "ghost")
+    w.btnImgSave.setProperty("fxSize", "sm")
+    w.btnImgSave.clicked.connect(lambda: fluxio_save_one(w))
+    pl = w.btnImgCopy.parentWidget().layout()
+    for i in range(pl.count()):
+        it = pl.itemAt(i)
+        if it.widget() is w.btnImgCopy or (it.layout() and it.layout().indexOf(w.btnImgCopy) >= 0):
+            (it.layout() or pl).addWidget(w.btnImgSave)
+            break
+    else:
+        pl.addWidget(w.btnImgSave)
+    act = QAction("Preuzmi sve slike sa sajta…", fx["win"])
+    act.triggered.connect(fluxio_download_all)
+    fx["win"].menuFile.insertAction(fx["win"].actExportExcel, act)
+    for b in (w.btnImgOpen, w.btnImgBrowser, w.btnImgCopy, w.btnImgSave):
         b.setEnabled(False)
+
+
+def fluxio_download_all():
+    from dialogs.fluxio_dlg_images import fluxio_dlg_download_images
+    fluxio_dlg_download_images(fx["win"])
+
+
+def fluxio_download_selected(w):
+    from dialogs.fluxio_dlg_images import fluxio_download_selected as dl_selected
+    rows = sorted({i.row() for i in w.table.selectedIndexes()})
+    items = []
+    for r in rows:
+        v = fluxio_row_values(w, r)
+        u = v.get("Slika", "")
+        if u.startswith(("http://", "https://", "data:image")):
+            items.append((v.get("URL", ""), u, v))
+    dl_selected(items, fx["win"])
+
+
+def fluxio_save_one(w):
+    """Jedna slika (izabrani red) → Sačuvaj kao…"""
+    import os
+    from PyQt6.QtWidgets import QFileDialog, QMessageBox
+    import fluxio_images_dl as dl
+    if not w.current:
+        return
+    name = dl.fluxio_file_name(w.current)
+    path, _ = QFileDialog.getSaveFileName(fx["win"], "Sačuvaj sliku", name, "Slike (*.*)")
+    if not path:
+        return
+    try:
+        data = FLUXIO_IMG_CACHE.get(w.current)
+        ctype = ""
+        if data is None:
+            data, ctype = dl.fluxio_fetch(fc.fluxio_session(), w.current, getattr(w, "page", ""))
+        if not os.path.splitext(path)[1]:
+            path += dl.FLUXIO_IMG_EXT.get(ctype, ".jpg")
+        with open(path, "wb") as f:
+            f.write(data)
+    except Exception as e:
+        QMessageBox.warning(fx["win"], "Sačuvaj sliku", f"Slika nije sačuvana: {e}")
+        return
+    from fluxio_shared import fluxio_status
+    fluxio_status(f"Slika sačuvana: {path}", "done")
 
 
 def fluxio_render(w):
@@ -51,6 +122,7 @@ def fluxio_on_row(w, row):
     v = {k: html.escape(x) for k, x in fluxio_row_values(w, row).items()}
     url = html.unescape(v.get("Slika", ""))
     w.current = url if url.startswith(("http", "data:")) else ""
+    w.page = html.unescape(v.get("URL", ""))
     info = [f"<b>{v.get('Tip', '')}</b>",
             f"Format: {v.get('Format', '—')} · {v.get('Veličina (KB)', '—')} KB · {v.get('Stvarne dimenzije', '') or '—'}",
             f"ALT: {v.get('ALT', '') or '—'}  <i>({v.get('ALT status', '')})</i>",
@@ -58,7 +130,7 @@ def fluxio_on_row(w, row):
     if v.get("Napomena"):
         info.append(f"<span style='color:#c98400'>{v['Napomena']}</span>")
     w.lblPreviewInfo.setText(fluxio_th("<br>".join(info)))
-    for b in (w.btnImgOpen, w.btnImgBrowser, w.btnImgCopy):
+    for b in (w.btnImgOpen, w.btnImgBrowser, w.btnImgCopy, w.btnImgSave):
         b.setEnabled(bool(w.current))
     if not w.current:
         w.lblPreview.setPixmap(QPixmap())
@@ -69,12 +141,12 @@ def fluxio_on_row(w, row):
         return
     w.lblPreview.setPixmap(QPixmap())
     w.lblPreview.setText("Učitavam sliku…")
-    url = w.current
+    url, page = w.current, getattr(w, "page", "")
 
     def job(worker):
         if url.startswith("data:"):
             return url, base64.b64decode(url.split(",", 1)[1]) if ";base64" in url[:60] else url.split(",", 1)[1].encode()
-        r = requests.get(url, timeout=25, headers={"User-Agent": fc.FLUXIO_UA})
+        r = fc.fluxio_get_asset(fc.fluxio_session(), url, page, True, timeout=25)
         r.raise_for_status()
         return url, r.content
 

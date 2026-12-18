@@ -1,5 +1,7 @@
 # fluxIO Technical SEO Checker — pregled projekta
 
+> **Detaljna dokumentacija po delovima aplikacije: [docs/README.md](docs/README.md)** (arhitektura, interfejs, analiza, ocene, dizajn i kod, izveštaji, slike, nalozi i licence, podaci, razvoj).
+
 > Verzija **1.3.0** (build 2026-11-29) · Python 3 + PyQt6 · ~7.100 linija Python koda
 > Uputstvo za pokretanje, pakovanje i istoriju verzija: [README.md](README.md)
 
@@ -118,6 +120,7 @@ fluxio_design.py        dizajn i kod: framework-ci, page builder-i, JS, boje, ti
 fluxio_findings.py      nalazi: SEO + kvalitet izrade u jednoj listi po kategorijama, indeks po stranici, HTML analize stranice
 fluxio_startbar.py      traka „Sajt / ▶ Pokreni analizu“ + URL-ovi za analizu (redosled, izmena) i obrađene stranice
 fluxio_accounts.py      nalozi (PBKDF2 lozinke, uloge admin/user/developer), licenca vezana za nalog, polja za web sinhronizaciju
+fluxio_images_dl.py     preuzimanje slika (backup): po stranicama u foldere ili u jedan folder, izabrane, slike.csv
 fluxio_offer.py         ponuda: problem → stavka (prioritet, paket, sati), obračun, HTML
 fluxio_summary.py       zbirni pregledi (slike, asseti, odziv, linkovi, problemi, JS konzola)
 fluxio_monitor.py       monitoring odziva, SQLite istorija

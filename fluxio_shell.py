@@ -467,8 +467,8 @@ def fluxio_header(win):
     h.lblStatus.setMinimumWidth(60)
     h.lblStatus.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
     h.progressBar.setMinimumWidth(50)
-    h.lblThreads.setVisible(False)                          # broj niti: opis je u oblačiću polja
-    h.spinThreads.setToolTip("Broj niti (paralelnih zahteva) pri analizi")
+    h.lblThreads.setVisible(False)                          # broj niti je u traci „Pokreni analizu“ (fluxio_startbar)
+    h.btnAnalyze.setVisible(False)                          # pokretanje je dole, u traci; gore ostaje napredak i „Zaustavi“
     for wdg in (h.fxLogo, h.fxBrandName, h.fxBrandSep, h.fxProductName, h.fxVersion, h.lblLicense,
                 h.btnHeaderReport, h.btnHeaderExport):
         wdg.setVisible(False)                               # logo je sada u glavnom meniju levo

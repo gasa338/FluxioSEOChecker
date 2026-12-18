@@ -1,0 +1,99 @@
+# 03 — Analiza (jezgro, fluxio_core.py)
+
+## Crawl
+
+`fluxio_crawl(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project)`:
+
+1. URL-ovi koji se završavaju na `.xml` / `.xml.gz` se tretiraju kao sitemap i proširuju (`fluxio_sitemap_discover`).
+2. Obim projekta (`fluxio_project.fluxio_scope_filter`): include/exclude šabloni, `?parametri`, maksimum; zatim limit licence.
+3. `robots.txt` za svaki domen → `on_item({"kind": "robots", …})`; opciono poštovanje robots-a za Googlebot.
+4. **Provere servera** po domenu (`fluxio_site_probe`) → `on_item({"kind": "site", "data": {base: …}})`.
+5. Stranice paralelno (`threads`, podrazumevano 4) — `fluxio_analyze_page()`; jedan deljen keš za CSS/slike/assete.
+   `threads` je ujedno **najveći broj istovremenih zahteva prema jednom sajtu** (vidi „Zaštita servera“ dole).
+
+Mreža: `requests` sesija sa izabranim User-Agent-om (`FLUXIO_USER_AGENTS`), timeout 20 s. Asseti se proveravaju HEAD
+zahtevom (GET ako server ne podržava HEAD), slike GET-om (zbog dimenzija, Pillow). Svi resursi idu kroz
+`fluxio_get_asset` sa `Referer`-om stranice i `Accept` zaglavljem kao u pregledaču — inače sajtovi sa zaštitom od
+hotlinkovanja vraćaju 403 (vidi [07-slike](07-slike.md#zaštita-od-hotlinkovanja-403-na-slikama)).
+
+## Šta se meri po stranici
+
+- **Meta**: status, preusmerenja, TTFB, vreme, HTTPS, kompresija, title/description (dužine, duplikati), canonical,
+  robots meta / X-Robots-Tag, og:*, lang, charset, viewport, H1, broj reči, indeksabilnost, problemi.
+- **Struktura**: H1–H6 (redosled, preskočeni nivoi, prazni), paragrafi, outline (Header / Sadržaj / Footer), DOM stablo.
+- **Linkovi**: tip (interni/eksterni/kontakt/sidro…), anchor (prazan/generički), rel, nofollow, target.
+- **Slike**: `<img>`, `<picture>`, srcset, video poster, **pozadinske** (inline style, `<style>`, CSS fajlovi, data-*) —
+  format, veličina, dimenzije, ALT, lazy, width/height, mixed content.
+- **Asseti**: CSS, JS, fontovi, ikonice, preload… — učitavanje (blokira prikaz/async/defer), veličina, **keširanje**
+  (Cache-Control/Expires), **kompresija**.
+- **Schema.org** (JSON-LD, microdata), **robots** pravila po botovima (Googlebot + AI botovi).
+- **Kvalitet** (`p["quality"]`, `fluxio_quality_facts`): bezbednosna zaglavlja, kolačići, DOCTYPE, DOM veličina/dubina,
+  duplirani id, inline stilovi/skripte, zastareli tagovi, pristupačnost (alt, labele, dugmad, linkovi, iframe, tabindex,
+  zoom, `<main>`, skip link), mobilno (viewport, ikonice, manifest), jQuery verzija, treće strane, font-display, CSS minifikacija.
+- **Dizajn i kod** (`p["design"]`): vidi [05](05-dizajn-i-kod.md).
+
+## Provere servera (`fluxio_site_probe`, po domenu)
+
+| Provera | Kako |
+|---|---|
+| http → https | GET `http://domen/`, lanac statusa |
+| www / bez www | GET alternativnog hosta (preusmerava li 301 na glavni) |
+| 404 | GET nasumične nepostojeće adrese — mora vratiti 404/410 (inače soft 404) |
+| security.txt | `/.well-known/security.txt` sa `Contact:` |
+| favicon | `/favicon.ico` |
+| Brotli | `Accept-Encoding: br` na početnoj |
+| TLS i HTTP/2 | TLS veza (certifi CA), verzija, ALPN `h2`, datum isteka sertifikata |
+
+## Model podataka stranice
+
+```python
+page = {
+  "kind": "page", "url": "...",
+  "meta": [ {kolone FLUXIO_COLUMNS["meta"]} ],     # jedan red
+  "structure": [...], "all_meta": [...], "headings": [...], "paragraphs": [...], "links": [...],
+  "images": [...], "assets": [...], "robots": [...], "schema": [...],   # redovi tabela (kolone u FLUXIO_COLUMNS)
+  "outline": [...], "dom": {...},
+  "quality": {...},   # sirove mere kvaliteta (fluxio_quality_facts)
+  "design": {...},    # dizajn i kod (fluxio_design)
+  "render": {...}, "console": [...],   # posle JS rendera (opciono)
+}
+```
+
+Redovi asseta imaju i skrivena polja `_ttl`, `_static`, `_textual`, `_enc`, `_internal` (koriste ih provere keša/kompresije).
+
+## Pragovi
+
+`FLUXIO_LIMITS` (core) i `FLUXIO_LIMITS_DEFAULT` (projekat): title 30–60, description 70–155, H1 ≤ 70, slika 150/300 KB,
+spor odziv 1500 ms, tanak sadržaj 300 reči, teška stranica 3072 KB. Menjaju se po projektu (Podešavanja projekta → Pragovi).
+
+## Dodavanje nove mere
+
+1. Izračunati je u `fluxio_analyze_page` ili `fluxio_quality_facts` (pre brisanja `<script>/<style>` ako zavisi od njih).
+2. Upisati u red tabele (i kolonu u `FLUXIO_COLUMNS`) ili u `p["quality"]` / `p["design"]`.
+3. Proveru/ocenu dodati u [04](04-nalazi-i-ocene.md). Stari projekti nemaju novu meru — provera treba da vrati „na“.
+
+## Zaštita servera koji se analizira (fluxio_polite.py)
+
+Deljeni hosting (CloudLinux LVE, LiteSpeed, Imunify360) ograničava broj istovremenih PHP procesa, CPU, memoriju i IO
+po nalogu. Kad analiza to premaši, u cPanel-u → *Resource Usage* rastu **faults**, server vraća **508 Resource Limit
+Is Reached**, 503 ili 429, a Imunify može privremeno da blokira IP. Ranije je aplikacija mogla da pošalje i
+niti × 10 istovremenih zahteva istom sajtu, a svaku sliku je preuzimala celu.
+
+Sada sve `requests` sesije (`fluxio_core.fluxio_session` → `FluxioSession`) idu kroz **kapiju po domenu**, zajedničku
+za ceo proces (analiza, pronalaženje stranica, pregled i preuzimanje slika, monitoring):
+
+| Mera | Vrednost |
+|---|---|
+| Istovremeni zahtevi prema domenu | najviše **Niti** (traka, 1–16; podrazumevano 4) |
+| Pauza između početaka zahteva | `scope.delay_ms` — Podešavanja projekta → Obim → **Pauza** (0–10 000 ms) |
+| Crawl-delay iz robots.txt | poštuje se kada je uključeno „Poštuj robots.txt“ (najviše 10 s) |
+| Slike | `Range: bytes=0-131071` — samo zaglavlje za dimenzije, veličina iz `Content-Range` (≈ 80 % manje prenosa) |
+| Preopterećenje (429, 503, 508, 509, 52x, isteklo vreme, prekinuta veza) | poštuje `Retry-After`, prepolovi broj veza, udvostruči pauzu (do 8 s), ponovi zahtev (do 2×) |
+| Oporavak | posle 10 uspešnih zahteva: +1 veza, pauza / 2 (do zadatih vrednosti) |
+| Server stalno preopterećen | posle 6 udara na najsporijem tempu analiza se **zaustavlja** + poruka korisniku |
+
+Talas odgovora na zahteve poslate pre poslednjeg usporavanja se samo broji (ne usporava dodatno). Na kraju analize
+log i statusna traka prikazuju koliko je puta server javio opterećenje (`fluxio_crawl` vraća `overload`, `blocked`).
+
+Preporuka za mali sajt na deljenom hostingu: Niti 1–2, Pauza 500–1000 ms. Ograničenje važi do prijema zaglavlja
+odgovora; telo (npr. slika pri preuzimanju) se čita posle toga.

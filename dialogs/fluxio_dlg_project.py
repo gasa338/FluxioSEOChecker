@@ -20,6 +20,7 @@ def fluxio_dlg_project(parent=None, title=None):
     if title:
         d.lblTitle.setText(title)
     d.project = copy.deepcopy(fx["project"])
+    fluxio_add_delay_spin(d)
     d.limit_spins = {}
     for key, label in FLUXIO_LIMIT_LABELS.items():
         sp = QSpinBox()
@@ -53,6 +54,27 @@ def fluxio_dlg_project(parent=None, title=None):
     return False
 
 
+def fluxio_add_delay_spin(d):
+    """„Pauza (ms)“ odmah iza broja niti (u istom redu .ui rasporeda)."""
+    from PyQt6.QtWidgets import QBoxLayout, QLabel
+    d.spinThreadsP.setToolTip("Najviše istovremenih zahteva prema sajtu. Za deljeni hosting 1–3.")
+    d.spinDelayP = QSpinBox()
+    d.spinDelayP.setRange(0, 10000)
+    d.spinDelayP.setSingleStep(100)
+    d.spinDelayP.setSuffix(" ms")
+    d.spinDelayP.setToolTip("Pauza između zahteva istom sajtu. 0 = bez pauze; za osetljiv/deljeni hosting 500–1000 ms.\n"
+                            "Ako server javi opterećenje (429/503/508), aplikacija sama usporava.")
+    lbl = QLabel("Pauza")
+    lbl.setProperty("fxRole", "fieldLabel")
+    for lay in d.findChildren(QBoxLayout):
+        i = lay.indexOf(d.spinThreadsP)
+        if i >= 0:
+            lay.insertWidget(i + 1, lbl)
+            lay.insertWidget(i + 2, d.spinDelayP)
+            return
+    d.layLimits.addRow("Pauza između zahteva", d.spinDelayP)
+
+
 def fluxio_fill(d):
     p = d.project
     d.txtName.setText(p.get("name", ""))
@@ -67,6 +89,7 @@ def fluxio_fill(d):
     d.spinMaxUrls.setValue(int(sc.get("max_urls", 0)))
     d.cmbUa.setCurrentText(sc.get("user_agent", "Chrome (desktop)"))
     d.spinThreadsP.setValue(int(sc.get("threads", 4)))
+    d.spinDelayP.setValue(int(sc.get("delay_ms", 0)))
     d.txtNoindex.setPlainText("\n".join(it.get("noindex_patterns", [])))
     d.chkAllNoindex.setChecked(it.get("all_noindex_intentional", False))
     d.chkSkipContent.setChecked(it.get("skip_content_for_intentional", True))
@@ -117,7 +140,8 @@ def fluxio_collect(d):
     p["notes"] = d.txtNotes.toPlainText()
     p["scope"].update({"exclude": fluxio_lines(d.txtExclude.toPlainText()), "include": fluxio_lines(d.txtInclude.toPlainText()),
                        "ignore_params": d.chkIgnoreParams.isChecked(), "respect_robots": d.chkRespectRobots.isChecked(),
-                       "max_urls": d.spinMaxUrls.value(), "user_agent": d.cmbUa.currentText(), "threads": d.spinThreadsP.value()})
+                       "max_urls": d.spinMaxUrls.value(), "user_agent": d.cmbUa.currentText(), "threads": d.spinThreadsP.value(),
+                       "delay_ms": d.spinDelayP.value()})
     p["intent"].update({"noindex_patterns": fluxio_lines(d.txtNoindex.toPlainText()),
                         "all_noindex_intentional": d.chkAllNoindex.isChecked(),
                         "skip_content_for_intentional": d.chkSkipContent.isChecked()})

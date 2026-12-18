@@ -131,6 +131,7 @@ def fluxio_on_done(result):
     sb = fx["savebar"]
     sb.progressBar.setValue(sb.progressBar.maximum())
     fluxio_status(f"{'Zaustavljeno' if stopped else 'Gotovo'} — analizirano {len(fx['order'])} URL-ova.", "done")
+    fluxio_overload_notice(result)
     urls = fx["modules"].get("urls")
     if urls:
         urls["mod"].fluxio_rebuild(urls["w"])
@@ -138,6 +139,23 @@ def fluxio_on_done(result):
         from fluxio_shared import fluxio_select_url
         fluxio_select_url(fx["order"][0])
     fluxio_refresh()
+
+
+def fluxio_overload_notice(result):
+    """Server je tokom analize javljao preopterećenje (429/503/508, prekidi) — obavesti korisnika."""
+    over, blocked = result.get("overload") or {}, result.get("blocked") or []
+    if not over:
+        return
+    hosts = ", ".join(f"{h} ({n}×)" for h, n in over.items())
+    if blocked:
+        QMessageBox.warning(fx["win"], "Server je preopterećen",
+                            f"Server je tokom analize javljao preopterećenje: {hosts}.\n\n"
+                            "Analiza je zaustavljena da ne bi dodatno opteretila sajt (deljeni hosting ima ograničenja "
+                            "procesa/CPU — tzv. „faults“).\n\nPredlog: sačekajte nekoliko minuta, smanjite broj niti na 1–2 "
+                            "i u Podešavanjima projekta postavite Pauzu (npr. 500–1000 ms).")
+    else:
+        fluxio_status(f"Server je javio opterećenje ({hosts}) — analiza je automatski usporena. "
+                      "Za ovaj sajt smanjite niti ili dodajte Pauzu u podešavanjima projekta.", "done")
 
 
 def fluxio_stop():

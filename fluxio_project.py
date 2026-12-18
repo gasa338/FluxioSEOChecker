@@ -32,7 +32,8 @@ FLUXIO_PROJECT_DEFAULT = {
         "respect_robots": False,  # preskoči stranice koje robots.txt blokira za Googlebot
         "max_urls": 0,            # 0 = bez ograničenja (osim licence)
         "user_agent": "Chrome (desktop)",
-        "threads": 4,
+        "threads": 4,             # najviše istovremenih zahteva prema jednom sajtu
+        "delay_ms": 0,            # pauza između zahteva istom sajtu (ms); robots.txt Crawl-delay ako se poštuje robots
     },
     "intent": {
         "noindex_patterns": [],          # stranice koje su NAMERNO van indeksa (noindex / robots / canonical)
