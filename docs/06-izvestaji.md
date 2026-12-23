@@ -29,3 +29,7 @@ i **Dizajn i kod**. Svaki list: stilizovano zaglavlje, zamrznut red, autofilter.
 ## CSV
 
 Svaka tabela: dugme CSV ili desni klik → izvoz **vidljivih kolona u redosledu na ekranu** (`;`, UTF-8 sa BOM — otvara se u Excelu).
+
+## Google PageSpeed u dokumentima
+
+Ako je na kontrolnoj tabli **PageSpeed** pokrenut test, rezultati ulaze u generalni pregled (sekcija `vitals`), tehničku specifikaciju (opcija „Google PageSpeed / Lighthouse“) i ponudu („Šta smo primetili“ + stavke iz Google preporuka, bez duplog naplaćivanja). Detalji: [12 — PageSpeed](12-pagespeed.md).

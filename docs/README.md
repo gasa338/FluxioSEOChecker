@@ -17,6 +17,7 @@ i kako se rade licence.
 | 09 | [Projekti i podaci](09-projekti-i-podaci.md) | `.fxseo`, podešavanja (`QSettings`), fajlovi u AppData |
 | 10 | [Monitoring, PageSpeed, JS render](10-monitoring-i-js.md) | praćenje odziva, Web Vitals, Chromium render |
 | 11 | [Razvoj i distribucija](11-razvoj-i-distribucija.md) | pokretanje, testiranje, pakovanje u .exe, kontrolna lista pre izdavanja |
+| 12 | [PageSpeed (Lighthouse)](12-pagespeed.md) | kontrolna tabla, izbor stranica, API ključ, PageSpeed u izveštajima i ponudi |
 
 ## Brzi start
 

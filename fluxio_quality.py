@@ -1253,6 +1253,16 @@ def fluxio_quality_html(domain, pages, site, vitals, robots, client="", author="
           "<p>Indeksiranje, meta podaci, naslovi, canonical, sitemap i robots.txt ocenjeni su u posebnom SEO izveštaju "
           "(Izveštaji → Kompletan izveštaj), sa listom problema i pogođenim stranicama.</p>")
 
+    # --- Google PageSpeed / Lighthouse (pokreće se posebno — kontrolna tabla PageSpeed)
+    if opts.get("pagespeed", True):
+        from fluxio_psi_report import fluxio_psi_html
+        psi_html = fluxio_psi_html(fr.fluxio_psi_for(vitals, pages), "technical", pdf)
+        if psi_html:
+            a(psi_html)
+        else:
+            a("<h2>Brzina i kvalitet po Google PageSpeed-u (Lighthouse)</h2><p class='muted'>PageSpeed test nije pokrenut za "
+              "ovaj sajt. Pokreće se posebno: Brzina i monitoring → PageSpeed (izbor broja i vrste stranica).</p>")
+
     # --- dizajn sistem i kod (kumulativno + po stranicama)
     if opts.get("design", True):
         from fluxio_design import fluxio_design_html_section, fluxio_design_rows, fluxio_design_site

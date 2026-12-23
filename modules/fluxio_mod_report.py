@@ -33,6 +33,7 @@ AREA = "right"
 DETAILS = False   # „Detalji reda“ se automatski sklanja dok je ovaj modul aktivan
 FLUXIO_TYPES = ["full", "custom", "offer", "quality"]
 FLUXIO_Q_OPTS = [("passed", "Prikaži i ispunjene provere", True), ("examples", "Primeri pogođenih stranica", True),
+                  ("pagespeed", "Google PageSpeed / Lighthouse (pokreće se posebno)", True),
                   ("design", "Dizajn sistem i kod (boje, tipografija, framework-ci)", True),
                   ("manual", "Kontrolna lista za ručnu (vizuelnu) proveru", True), ("method", "Metodologija i standardi", True)]
 FLUXIO_MIN_SEV = ["Info", "Upozorenje", "Kritično"]
@@ -204,7 +205,8 @@ def fluxio_offer_load(w, force=False):
             fx["win"], "Stavke ponude", "Zameniti trenutne stavke (i ručne izmene) novim predlogom iz analize?") != QMessageBox.StandardButton.Yes:
         return
     site = fr.fluxio_domain_pages(pages, w.cmbDomain.currentText())
-    w.offer_items = fo.fluxio_offer_items(fr.fluxio_site_issues(site, fx["robots"], fx["vitals"]))
+    w.offer_items = fo.fluxio_offer_items(fr.fluxio_site_issues(site, fx["robots"], fx["vitals"]),
+                                          fr.fluxio_psi_for(fx["vitals"], site))
     fluxio_offer_fill(w)
 
 

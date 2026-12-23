@@ -27,7 +27,7 @@ podrazumevanim vrednostima (`fluxio_project_merge`); mere koje tada nisu postoja
 | Ponuda | `offer/rate`, `offer/currency`, `offer/discount`, `offer/vat`, `offer/valid`, `offer/intro`, `offer/terms` |
 | Slike | `images/mode`, `images/bg`, `images/icons` |
 | Prozor napretka | `progress/auto` (otvori pri svakoj analizi) |
-| Ostalo | `monitor/interval`, `monitor/threshold`, `monitor/notify`, `psi_key`, `updates/auto`, `updates/last_seen`, `log_level`, `feedback/email` |
+| Ostalo | `monitor/interval`, `monitor/threshold`, `monitor/notify`, `psi_key`, `psi/mode`, `psi/count`, `psi/strategy`, `psi/cats`, `psi/parallel`, `updates/auto`, `updates/last_seen`, `log_level`, `feedback/email` |
 
 ## Fajlovi u AppData (`%APPDATA%\fluxIO systems\TechnicalSEOChecker\`)
 

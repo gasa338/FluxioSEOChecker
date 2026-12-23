@@ -37,6 +37,13 @@ FLUXIO_TIERS["developer"] = {"label": "Developer", "projects": None, "urls": Non
                              "devices": None}
 FLUXIO_TIER_CODES = {"P": "pro", "A": "agency", "D": "developer"}       # slovo u ključu → nivo
 FLUXIO_ACCOUNT_API_URL = ""   # TODO (sledeća faza): web servis za naloge i licence — prazno = samo lokalni nalozi
+
+# Video uputstva (prozor „Uputstvo“ → jezičak Video). Prednost ima lokalni fajl (pušta se u aplikaciji, radi bez interneta);
+# ako ga nema, „url“ se otvara u pregledaču (npr. YouTube). Oba prazna/nepostojeća = „Video uputstvo uskoro“.
+# Fajl: putanja u odnosu na folder aplikacije — ui/video/ ide u .exe (pyinstaller --add-data "ui;ui"). Format: MP4 (H.264 + AAC).
+FLUXIO_GUIDE_VIDEOS = {
+    "psi_key": {"file": "ui/video/pagespeed-api-kljuc.mp4", "url": ""},   # TODO snimiti video / upisati YouTube link
+}
 FLUXIO_PRICES = {"pro": "79 € / godišnje", "agency": "199 € / godišnje"}   # TODO prilagodite
 FLUXIO_FREE_URL_LIMIT = FLUXIO_TIERS["free"]["urls"]
 

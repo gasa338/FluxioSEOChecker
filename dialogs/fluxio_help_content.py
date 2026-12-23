@@ -14,6 +14,52 @@ th { color: #677080; font-size: 8.5pt; text-align: left; }
 .q { font-weight: bold; color: #12151a; margin-top: 12px; }
 </style>"""
 
+# Uputstvo za Google PageSpeed API ključ — jedan tekst za prozor „Uputstvo“ (kontrolna tabla PageSpeed) i Dokumentaciju.
+# Video: fluxio_config.FLUXIO_GUIDE_VIDEOS["psi_key"].
+FLUXIO_PSI_KEY_GUIDE = """
+<p>Google PageSpeed testove izvršava Google, a za to traži <b>API ključ</b> — bez njega Google ne dozvoljava nijedan test.
+Ključ je <b>besplatan</b> (25.000 testova dnevno), pravi se jednom i traje dok ga ne obrišete. Platna kartica nije potrebna.</p>
+
+<h4>1. Prijava u Google Cloud Console</h4>
+<p>Otvorite <b>console.cloud.google.com</b> i prijavite se bilo kojim Google nalogom (npr. Gmail). Pri prvom ulasku
+prihvatite uslove korišćenja.</p>
+
+<h4>2. Novi projekat</h4>
+<p>Gore levo kliknite na izbor projekta → <b>New project</b> (Novi projekat). Naziv npr. <i>fluxIO PageSpeed</i> →
+<b>Create</b>. Sačekajte nekoliko sekundi i proverite da je novi projekat izabran gore levo.</p>
+
+<h4>3. Uključivanje PageSpeed Insights API-ja</h4>
+<p>Meni ☰ → <b>APIs &amp; Services</b> → <b>Library</b>. U pretragu upišite <i>PageSpeed Insights API</i>, otvorite ga
+i kliknite <b>Enable</b> (Omogući).</p>
+
+<h4>4. Pravljenje ključa</h4>
+<p>Meni ☰ → <b>APIs &amp; Services</b> → <b>Credentials</b> → <b>+ Create credentials</b> → <b>API key</b>.
+Pojaviće se ključ (počinje sa <code>AIza…</code>) — kliknite ikonicu za kopiranje.</p>
+
+<h4>5. Zaštita ključa (preporučeno)</h4>
+<p>Kod ključa kliknite <b>Edit API key</b> (olovka) → <b>API restrictions</b> → <b>Restrict key</b> → označite samo
+<i>PageSpeed Insights API</i> → <b>Save</b>. Tako ključ, ako ga neko vidi, ne može da se koristi ni za šta drugo.
+<i>Application restrictions</i> ostavite na <b>None</b> (aplikacija radi sa vašeg računara).</p>
+
+<h4>6. Unos u aplikaciju</h4>
+<p><b>Brzina i monitoring → PageSpeed</b> → polje <b>API ključ</b> → nalepite ključ (<span class='k'>Ctrl+V</span>) →
+<b>Proveri ključ</b>. Kada piše „Ključ je ispravan“, izaberite stranice i kliknite <b>▶ Pokreni PageSpeed</b>.
+Ključ se čuva samo na ovom računaru.</p>
+
+<h4>Ako nešto ne radi</h4>
+<table cellspacing='0'>
+<tr><th>Poruka</th><th>Rešenje</th></tr>
+<tr><td>Ključ nije ispravan</td><td>Ključ nije ceo ili ima razmak — kopirajte ga ponovo (korak 4).</td></tr>
+<tr><td>PageSpeed Insights API nije uključen</td><td>Uradite korak 3 u <b>istom</b> projektu u kome je ključ; posle
+uključivanja sačekajte 1–2 minuta.</td></tr>
+<tr><td>Ključ nije dozvoljen za ovaj API</td><td>U koraku 5 je izabran drugi API — označite PageSpeed Insights API.</td></tr>
+<tr><td>Google je ograničio broj testova</td><td>Previše testova odjednom: smanjite „Paralelno“ na 1–2 ili sačekajte minut.
+Dnevni limit (25.000) se obnavlja svakog dana.</td></tr>
+<tr><td>Google nije uspeo da učita stranicu</td><td>Sajt blokira Google (zaštita, Cloudflare provera), stranica vraća grešku
+ili se predugo učitava — otvorite je u pregledaču i proverite.</td></tr>
+</table>
+"""
+
 FLUXIO_HELP_SECTIONS = [
     ("start", "Brzi start", """
 <ol>
@@ -157,6 +203,12 @@ odakle dolazi svaki izgubljeni poen; ista tabela je u izveštaju (sekcija „Kak
 <li><b>Svi linkovi</b> — jedinstveni linkovi i anchor tekstovi.</li>
 <li><b>JS konzola</b> — dugme <i>Renderuj stranice</i> otvara stranice u Chromium-u i beleži greške iz konzole i neučitane resurse
 (potreban paket <code>PyQt6-WebEngine</code>).</li></ul>"""),
+    ("pagespeed", "PageSpeed (Google Lighthouse) i API ključ", """
+<p>Kontrolna tabla <b>Brzina i monitoring → PageSpeed</b> meri brzinu, pristupačnost, najbolje prakse i SEO po Google-u
+(Lighthouse) i Core Web Vitals stvarnih korisnika. Pokreće se <b>posebno</b>, posle osnovne analize, i samo za stranice
+koje izaberete (najvažnije automatski, ručno ili prvih N) — rezultati ulaze u izveštaj, tehničku specifikaciju i ponudu.
+Na kontrolnoj tabli dugme <b>Uputstvo</b> otvara ovo uputstvo i video.</p>
+<h4>Kako se podešava API ključ</h4>""" + FLUXIO_PSI_KEY_GUIDE),
     ("monitor", "Monitoring vremena odziva", """
 <p>Modul <i>Monitoring odziva</i> periodično (1–60 min) proverava stranice: status, TTFB i ukupno vreme. Istorija se čuva
 na računaru, a grafikon prikazuje kretanje odziva za izabranu stranicu (poslednji sat, 24 h, 7 ili 30 dana).

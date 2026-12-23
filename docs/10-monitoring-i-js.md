@@ -8,6 +8,8 @@
 
 ## PageSpeed Insights (fluxio_pagespeed.py, modules/fluxio_mod_vitals.py)
 
+> Detaljno (kontrolna tabla, izbor stranica, izveštaji, ponuda): [12 — PageSpeed](12-pagespeed.md).
+
 - Google API `runPagespeed` (mobilni/desktop): lab (LCP, CLS, TBT, FCP, performanse) i field CrUX (LCP, CLS, INP, FID).
 - API ključ (opciono, za veći broj zahteva): `psi_key`. Pragovi: `FLUXIO_VITAL_LIMITS` (Google „dobro / loše“).
 - Rezultati: `fx["vitals"]` → provera `perf.vitals` u kvalitetu izrade.

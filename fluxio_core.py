@@ -76,14 +76,15 @@ FLUXIO_COLUMNS = {
                "Content-Type", "Keširanje", "Kompresija", "Status"],
     "robots": ["URL", "Domen", "robots.txt status", "Sitemap URL-ovi", "Googlebot"] + FLUXIO_AI_BOTS + ["Blokirani resursi"],
     "schema": ["URL", "Format", "@type", "Polja", "Nedostaju (obavezna)", "Nedostaju (preporučena)", "Status"],
-    "vitals": ["URL", "Strategija", "Performanse", "LCP (lab)", "CLS (lab)", "TBT (lab)", "FCP (lab)",
+    "vitals": ["URL", "Strategija", "Performanse", "Pristupačnost", "Najbolje prakse", "SEO (Lighthouse)", "CWV ocena",
+               "LCP (lab)", "CLS (lab)", "TBT (lab)", "FCP (lab)", "Speed Index",
                "LCP (field)", "CLS (field)", "INP (field)", "FID (field)", "Field izvor", "Status"],
 }
 
 FLUXIO_STATUS_COLS = {
     "Status", "Indeksabilnost", "Title status", "Description status", "Canonical status", "ALT status",
     "HTTP status", "Veličina status", "Optimizovan", "robots.txt status", "Googlebot", "Blokirani resursi",
-    "Performanse", "LCP (lab)", "CLS (lab)", "TBT (lab)", "FCP (lab)", "LCP (field)", "CLS (field)",
+    "Performanse", "Pristupačnost", "Najbolje prakse", "SEO (Lighthouse)", "CWV ocena", "Speed Index", "LCP (lab)", "CLS (lab)", "TBT (lab)", "FCP (lab)", "LCP (field)", "CLS (field)",
     "INP (field)", "FID (field)", "HTTPS", "Kompresija", "Keširanje", "Rezultat", "Učitavanje", "Prioritet", "Ocena odziva", "Nivo",
     *FLUXIO_AI_BOTS,
 }
@@ -212,7 +213,9 @@ def fluxio_level(value, col=""):
     if col == "Rezultat":                       # kvalitet izrade: Prošlo / Delimično / Nije prošlo / Nije primenljivo
         return ("success" if s.startswith("prošlo") else "warning" if s.startswith("delimično")
                 else "error" if s.startswith("nije prošlo") else None)
-    if col == "Performanse" and s.isdigit():
+    if col == "CWV ocena":
+        return "success" if s == "prolazi" else "error" if s == "ne prolazi" else None
+    if col in ("Performanse", "Pristupačnost", "Najbolje prakse", "SEO (Lighthouse)") and s.isdigit():
         n = int(s)
         return "success" if n >= 90 else "warning" if n >= 50 else "error"
     if s.isdigit():

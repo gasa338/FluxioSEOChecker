@@ -40,7 +40,7 @@ FLUXIO_WORKSPACES = [
       "sitemap", "robots", "schema", "findpanel"], "findings"),
     ("issues", "Ocena i problemi", "gauge", ["overview", "summary"], "overview"),
     ("quality", "Kvalitet izrade", "shield", ["quality", "design"], "quality"),
-    ("speed", "Brzina i monitoring", "zap", ["vitals", "monitor"], "vitals"),
+    ("speed", "Brzina i monitoring", "zap", ["pagespeed", "vitals", "monitor"], "pagespeed"),
     ("visual", "Vizualizacije", "chart", ["charts"], "charts"),
     ("reports", "Izveštaji i ponude", "file", ["report"], "report"),
 ]

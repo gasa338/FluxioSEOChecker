@@ -85,10 +85,22 @@ def fluxio_round_half(x):
     return math.ceil(x * 2) / 2
 
 
-def fluxio_offer_items(issues):
-    """Pretvara probleme iz analize u stavke ponude. Vraća listu dict-ova (uključena, prioritet, paket, stavka, sati, osnov)."""
+def fluxio_offer_items(issues, psi=None):
+    """Pretvara probleme iz analize u stavke ponude. Vraća listu dict-ova (uključena, prioritet, paket, stavka, sati, osnov).
+    psi = fluxio_psi_report.fluxio_psi_summary(...) — preporuke Google PageSpeed-a postaju konkretne stavke (umesto opšte
+    „Optimizacija Core Web Vitals“)."""
+    from fluxio_psi_report import fluxio_psi_offer_items
+    psi_items = fluxio_psi_offer_items(psi)
+    covered = {cid: x for x in psi_items for cid in x.get("covers", [])}
     items = []
     for i in issues:
+        if psi_items and i.get("id") == "pagespeed_poor":
+            continue
+        if i.get("id") in covered:                         # isti posao već je u PageSpeed stavci — ne naplaćuje se dvaput
+            x = covered[i["id"]]
+            x["osnov"] += f"; {i['title']} ({i['count']} str.)"
+            x["prioritet"] = "Mora" if i["sev"] == "Kritično" else x["prioritet"]
+            continue
         rule = next((r for r in FLUXIO_OFFER_RULES if r[0] == i.get("id")), None)
         if rule:
             _, prio, pkg, task, base, per, cap = rule
@@ -100,6 +112,9 @@ def fluxio_offer_items(issues):
             continue
         items.append({"ukljuceno": i["sev"] != "Info" or prio != "Može", "prioritet": prio, "paket": pkg, "stavka": task,
                       "sati": hours, "osnov": f"{i['title']} ({i['count']} str.)"})
+    for x in psi_items:
+        if not any(y["stavka"] == x["stavka"] for y in items):
+            items.append(x)
     for prio, pkg, task, hours in FLUXIO_OFFER_EXTRA:
         items.append({"ukljuceno": prio == "Mora", "prioritet": prio, "paket": pkg, "stavka": task, "sati": hours, "osnov": ""})
     items.sort(key=lambda x: (FLUXIO_PRIORITIES.index(x["prioritet"]) if x["prioritet"] in FLUXIO_PRIORITIES else 3, x["paket"]))
@@ -180,6 +195,9 @@ def fluxio_offer_html(domain, pages, robots, vitals, items, settings, img_src=la
             share = f"{i['count']} od {n} stranica" if i["count"] <= n else f"{i['count']} stavki"
             a(f"<li><b>{fluxio_e(i['title'])}</b> — {share}. {fluxio_e(i['why'])}</li>")
         a("</ul>")
+
+    from fluxio_psi_report import fluxio_psi_html
+    a(fluxio_psi_html(fr.fluxio_psi_for(vitals, site), "offer", pdf))
 
     # 2. Predlog radova po prioritetu
     a("<h2>2. Predlog radova</h2><p>Stavke su podeljene u tri nivoa — <b style='color:#e0464c'>Mora</b> (neophodno), "

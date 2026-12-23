@@ -35,6 +35,12 @@ def fluxio_metas(pages):
     return [p["meta"][0] for p in pages if p.get("meta")]
 
 
+def fluxio_vital_on_site(v, pages):
+    """PageSpeed test pripada sajtu ako je isti domen (test može biti i za stranicu van osnovne analize)."""
+    bases = {fc.fluxio_base(p["url"]) for p in pages}
+    return fc.fluxio_base(v.get("URL", "")) in bases
+
+
 def fluxio_site_stats(pages, robots, vitals):
     metas = fluxio_metas(pages)
     html_ok = [m for m in metas if m.get("Status") == 200 and m.get("Platforma")]
@@ -62,7 +68,7 @@ def fluxio_site_stats(pages, robots, vitals):
         "assets": len(assets), "links_int": sum(1 for l in links if l.get("Tip") == "Interni"),
         "links_ext": sum(1 for l in links if l.get("Tip") == "Eksterni"),
         "schema_types": Counter(t.strip() for p in pages for s in p.get("schema", []) for t in str(s.get("@type", "")).split(",") if t.strip()),
-        "vitals": [v for v in vitals if v.get("Status") == "OK" and any(v["URL"] == p["url"] for p in pages)],
+        "vitals": [v for v in vitals if v.get("Status") == "OK" and fluxio_vital_on_site(v, pages)],
         "robots": [robots[d] for d in fluxio_domains(pages) if d in robots],
     }
 
@@ -278,9 +284,9 @@ def fluxio_site_issues(pages, robots, vitals, project="__active__"):
     add("render_blocking", page_where("assets", lambda r: r.get("Učitavanje") == "Blokira renderovanje"))
     add("asset_errors", page_where("assets", lambda r: str(r.get("Status", "")).startswith("Greška") and r.get("Tip") != "Slika"))
     add("asset_heavy", page_where("assets", lambda r: str(r.get("Status", "")).startswith("Upozorenje: teško")))
-    poor = [v["URL"] for v in vitals if v.get("Status") == "OK" and any(v["URL"] == p["url"] for p in pages)
-            and isinstance(v.get("Performanse"), int) and v["Performanse"] < 50]
-    add("pagespeed_poor", poor, max(1, len({v["URL"] for v in vitals})))
+    site_v = [v for v in vitals if v.get("Status") == "OK" and fluxio_vital_on_site(v, pages)]
+    poor = [v["URL"] for v in site_v if isinstance(v.get("Performanse"), int) and v["Performanse"] < 50]
+    add("pagespeed_poor", poor, max(1, len({v["URL"] for v in site_v})))
     # Tehnička podešavanja
     add("js_errors", page_where("console", lambda r: r.get("Nivo") == "Greška"))
     add("no_https", where(lambda m: str(m.get("HTTPS", "")).startswith("Ne"), ok_all), max(1, len(ok_all)))
@@ -440,7 +446,7 @@ FLUXIO_REPORT_SECTIONS = [  # (id, naziv, podrazumevano u prilagođenom izvešta
     ("speed", "Vreme odziva servera", False),
     ("blocking", "Resursi koji blokiraju prikaz", False),
     ("console", "JavaScript greške (konzola)", False),
-    ("vitals", "Core Web Vitals (PageSpeed)", False),
+    ("vitals", "Google PageSpeed (Lighthouse) i Core Web Vitals", True),
     ("schema", "Strukturirani podaci (Schema)", False),
     ("appendix", "Dodatak — pregled po stranicama", False),
 ]
@@ -496,6 +502,14 @@ def fluxio_th(cols, widths=None):
                             f"<font color='#ffffff'>{fluxio_e(c)}</font></th>" for c in cols) + "</tr>"
 
 
+def fluxio_psi_for(vitals, pages):
+    """Zbir PageSpeed testova za domen ovih stranica (None ako testova nema)."""
+    from fluxio_psi_report import fluxio_psi_summary
+    bases = sorted({fc.fluxio_base(p["url"]) for p in pages})
+    rows = [v for v in vitals or [] if fc.fluxio_base(v.get("URL", "")) in bases]
+    return fluxio_psi_summary(rows) if rows else None
+
+
 def fluxio_report_html(domain, pages, robots, vitals, client="", author="", note="", img_src=lambda key: "", pdf=False,
                        opts=None):
     """img_src(key) vraća src za sliku (data URI za HTML, ime resursa za PDF).
@@ -540,6 +554,12 @@ def fluxio_report_html(domain, pages, robots, vitals, client="", author="", note
         a(f"<p>Ukupna ocena tehničkog stanja sajta je <b>{overall}/100 ({grade} — {glabel})</b>. Pronađeno je "
           f"<b style='color:#e0464c'>{crit} kritičnih</b>, <b style='color:#c98400'>{warn} upozorenja</b> i "
           f"<b style='color:#3e63dd'>{infos} preporuka</b>. Prvo rešavajte kritične stavke.</p>")
+        psi = fluxio_psi_for(vitals, pages)
+        if psi:
+            mob = psi["devices"].get("Mobilni") or next(iter(psi["devices"].values()))
+            perf = mob["scores"]["Performanse"]
+            a(f"<p>Google PageSpeed ({'mobilni' if 'Mobilni' in psi['devices'] else 'desktop'}, {len(psi['pages'])} str.): "
+              f"<b>{perf if perf is not None else '—'}/100</b> — detalji u odeljku o brzini.</p>")
         kpis = [(stats["pages"], "analizirano stranica"), (stats["indexable"], "indeksabilnih"),
                 (stats["errors"], "sa greškom"), (f"{stats['avg_ms']} ms", "prosečan odziv"),
                 (f"{stats['avg_kb']:,} KB".replace(",", "."), "prosečna težina stranice"),
@@ -663,14 +683,9 @@ def fluxio_report_html(domain, pages, robots, vitals, client="", author="", note
                 a(f"<tr><td>{fluxio_e(msg[:300])}</td><td class='url'>{fluxio_e(src)}</td><td>{n}</td></tr>")
             a("</table>")
 
-    if "vitals" in sections and stats["vitals"]:
-        a("<h2>Brzina — Google PageSpeed / Core Web Vitals</h2><table class='data' cellspacing='0' cellpadding='5' width='100%'>"
-          + fluxio_th(["URL", "Uređaj", "Skor", "LCP", "CLS", "TBT", "INP (stvarni)"]))
-        for v in stats["vitals"][:lim(50)]:
-            a(f"<tr><td class='url'>{fluxio_e(v['URL'])}</td><td>{fluxio_e(v.get('Strategija'))}</td><td><b>{fluxio_e(v.get('Performanse'))}</b></td>"
-              f"<td>{fluxio_e(v.get('LCP (lab)'))}</td><td>{fluxio_e(v.get('CLS (lab)'))}</td><td>{fluxio_e(v.get('TBT (lab)'))}</td>"
-              f"<td>{fluxio_e(v.get('INP (field)'))}</td></tr>")
-        a("</table>")
+    if "vitals" in sections:
+        from fluxio_psi_report import fluxio_psi_html
+        a(fluxio_psi_html(fluxio_psi_for(vitals, pages), "overview", pdf, max_rows))
 
     if "schema" in sections and stats["schema_types"]:
         a("<h2>Strukturirani podaci (Schema.org)</h2><p>Pronađeni tipovi: "
