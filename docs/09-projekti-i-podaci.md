@@ -12,14 +12,14 @@ Gzip JSON:
 
 Model projekta (`fluxio_project.py`, `FLUXIO_PROJECT_DEFAULT`): `name, client, site, notes`,
 `scope` (include/exclude/ignore_params/respect_robots/max_urls/user_agent/threads/delay_ms), `intent` (namerne noindex stranice),
-`checks` (`id → {enabled, sev}`), `limits` (pragovi). Šablon pravila: `.fxprofile`. Stariji projekti se dopunjuju
+`checks` (`id → {enabled, sev}`), `limits` (pragovi), `keywords` (ključne reči i pravila po stranicama — [13](13-kljucne-reci.md)), `pagespeed` (ručni izbor stranica). Šablon pravila: `.fxprofile`. Stariji projekti se dopunjuju
 podrazumevanim vrednostima (`fluxio_project_merge`); mere koje tada nisu postojale prikazuju „pokrenite analizu ponovo“.
 
 ## Podešavanja (QSettings: „fluxIO systems“ / „TechnicalSEOChecker“ — na Windows-u registry)
 
 | Grupa | Ključevi |
 |---|---|
-| Prozor i izgled | `geometry`, `ui/theme`, `ui/sidebar_collapsed`, `ui/workspace`, `ui/url_panel`, `ui/split2_main`, `ui/split2_right`, `details/follow`, `home/chart`, `tables/<tabela>/hidden` |
+| Prozor i izgled | `geometry`, `ui/theme`, `ui/sidebar_collapsed`, `ui/workspace`, `ui/url_panel`, `ui/split2_main`, `ui/split2_right`, `ui/split2_top`, `details/follow`, `home/chart`, `tables/<tabela>/hidden` |
 | Analiza | `threads`, `user_agent`, `last_project`, `projects/recent` (JSON) |
 | Nalog i licenca | `accounts/remember`, `license/email`, `license/key`, `license/trial_start` |
 | Aktivnost | `activity/items` (JSON, 40), `activity/seen` |

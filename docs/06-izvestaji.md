@@ -33,3 +33,9 @@ Svaka tabela: dugme CSV ili desni klik → izvoz **vidljivih kolona u redosledu 
 ## Google PageSpeed u dokumentima
 
 Ako je na kontrolnoj tabli **PageSpeed** pokrenut test, rezultati ulaze u generalni pregled (sekcija `vitals`), tehničku specifikaciju (opcija „Google PageSpeed / Lighthouse“) i ponudu („Šta smo primetili“ + stavke iz Google preporuka, bez duplog naplaćivanja). Detalji: [12 — PageSpeed](12-pagespeed.md).
+
+## Ključne reči i stabilnost servera
+
+- Sekcija `keywords` („Ključne reči i sadržaj (Pro)“) — samo uz licencu sa `keywords` i podešene reči ([13](13-kljucne-reci.md)).
+- Sekcija `server` („Stabilnost servera tokom analize“) — ako je server tokom analize javljao opterećenje ili sporo
+  odgovarao, klijent to vidi sa objašnjenjem; nalazi `server_overload` / `server_strain` ulaze u ocenu i ponudu.

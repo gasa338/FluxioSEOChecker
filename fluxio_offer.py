@@ -62,6 +62,9 @@ FLUXIO_OFFER_RULES = [
     ("asset_errors", "Mora", "Tehnička sanacija", "Ispravka neispravnih CSS/JS/font resursa", 1, 0.1, 20),
     ("asset_heavy", "Treba", "Optimizacija brzine", "Minifikacija i čišćenje nekorišćenih skripti", 3, 0, 0),
     ("pagespeed_poor", "Mora", "Optimizacija brzine", "Optimizacija Core Web Vitals (LCP, CLS, INP)", 6, 0, 0),
+    ("server_overload", "Mora", "Server i hosting", "Stabilizacija servera: keširanje stranica, CDN, rasterećenje hostinga "
+     "(plugin-ovi, cron), po potrebi prelazak na jači paket", 5, 0, 0),
+    ("server_strain", "Treba", "Server i hosting", "Keširanje stranica i statičkih fajlova, provera resursa hostinga", 3, 0, 0),
     ("js_errors", "Treba", "Tehnička sanacija", "Ispravka JavaScript grešaka", 2, 0.2, 20),
     ("no_https", "Mora", "Bezbednost i poverenje", "SSL sertifikat i HTTPS preusmerenja", 2, 0, 0),
     ("mixed_content", "Mora", "Bezbednost i poverenje", "Uklanjanje nebezbednih (HTTP) resursa", 1, 0.1, 40),

@@ -341,6 +341,20 @@ def q_ttfb(ctx):
     return fluxio_per_page(ctx, t)
 
 
+def q_server_load(ctx):
+    def t(pr):
+        ld = pr.get("load")
+        if not ld:
+            return ("na", "nije mereno (ponovite analizu)")
+        text = fr.fc.fluxio_server_load_text(ld)
+        if ld.get("blocked") or ld.get("overloads", 0) >= 5:
+            return ("fail", text)
+        if ld.get("overloads") or ld.get("slow"):
+            return ("warn", text)
+        return ("pass", text)
+    return fluxio_site_check(ctx, t)
+
+
 def q_compress_html(ctx):
     return fluxio_per_page(ctx, lambda p, q: None if q.get("enc") else ("fail", "HTML se šalje bez gzip/Brotli kompresije"))
 
@@ -906,6 +920,10 @@ FLUXIO_Q_CHECKS = {
     "srv.ttfb": ("server", "Upozorenje", "Brz odziv servera (TTFB ≤ 0,8 s)", "web.dev TTFB (dobro ≤ 800 ms, loše > 1800 ms)",
                  "Spor server odlaže sve ostalo — prikaz, LCP i iskustvo korisnika.",
                  "Uključiti keširanje stranica, bolji hosting / PHP verziju, CDN, optimizovati bazu.", q_ttfb),
+    "srv.load": ("server", "Kritično", "Server podnosi opterećenje (bez odbijanja zahteva)",
+                 "Hosting resursi (CloudLinux LVE / EP, CPU, memorija) · HTTP 429/503/508 (RFC 6585, RFC 9110)",
+                 "Ako server pod malim opterećenjem odbija zahteve, sajt pada kada ga istovremeno poseti više ljudi ili Google bot.",
+                 "Keširanje stranica, CDN, manje teških plugin-ova; po potrebi jači hosting paket ili VPS.", q_server_load),
     "srv.gzip": ("server", "Upozorenje", "HTML se šalje kompresovano", "Lighthouse „Enable text compression“ · RFC 9110",
                  "Kompresija smanjuje HTML 60–80% i ubrzava učitavanje.", "Uključiti gzip ili Brotli na serveru.", q_compress_html),
     "srv.brotli": ("server", "Info", "Brotli kompresija", "RFC 7932 · web.dev",

@@ -81,6 +81,7 @@ class FluxioGate:
             self.last_code = None
             self.slow_warned = False
             self.codes = {}
+            self.min_limit, self.max_delay = self.base_conn, self.base_delay   # najsporiji tempo u ovoj analizi
             if lock:
                 self.cond.notify_all()
         finally:
@@ -140,6 +141,8 @@ class FluxioGate:
                 self.streak_bad = self.streak_bad + 1 if slowest else max(self.streak_bad, 1)
                 self.limit = max(1, self.limit // 2)
                 self.delay = min(FLUXIO_MAX_DELAY, max(0.5, self.delay * 2))
+                self.min_limit = min(self.min_limit, self.limit)
+                self.max_delay = max(self.max_delay, self.delay)
                 wait = min(FLUXIO_MAX_PAUSE, retry_after if retry_after else 2.0 * min(self.overloads, 10))
                 self.pause_until = max(self.pause_until, time.monotonic() + wait)
                 what = (f"HTTP {status} — {FLUXIO_CODE_TEXT.get(status, 'preopterećenje')}" if status
@@ -184,7 +187,8 @@ class FluxioGate:
                     "requests": self.requests, "errors": self.errors, "overloads": self.overloads,
                     "avg_ms": (self.ms_total / self.ms_n) if self.ms_n else None,
                     "recent_ms": (sum(self.recent_ms) / len(self.recent_ms)) if self.recent_ms else None,
-                    "last_code": self.last_code, "codes": dict(self.codes),
+                    "last_code": self.last_code, "codes": dict(self.codes), "slow_warned": self.slow_warned,
+                    "min_limit": self.min_limit, "max_delay": self.max_delay,
                     "pause_left": max(0.0, self.pause_until - now)}
 
 

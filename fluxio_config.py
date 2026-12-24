@@ -23,18 +23,18 @@ FLUXIO_TRIAL_DAYS = 14
 # Nivoi licence. None = bez ograničenja. Menjajte slobodno — sve provere u aplikaciji čitaju ove vrednosti.
 FLUXIO_TIERS = {
     "free": {"label": "Besplatna", "projects": 3, "urls": 500, "monitor_urls": 5, "monitor_min": 15, "js_pages": 25,
-             "offer": False, "custom_report": True, "white_label": False, "templates": False, "devices": 1},
+             "offer": False, "custom_report": True, "white_label": False, "templates": False, "keywords": False, "devices": 1},
     "trial": {"label": "Pro — probni period", "projects": 25, "urls": 10000, "monitor_urls": 100, "monitor_min": 1,
-              "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "devices": 1},
+              "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "keywords": True, "devices": 1},
     "pro": {"label": "Pro", "projects": 25, "urls": 10000, "monitor_urls": 100, "monitor_min": 1,
-            "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "devices": 1},
+            "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "keywords": True, "devices": 1},
     "agency": {"label": "Agency", "projects": None, "urls": 50000, "monitor_urls": 500, "monitor_min": 1,
-               "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "devices": 3},
+               "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True, "keywords": True, "devices": 3},
 }
 # Developer: pun pristup za autora aplikacije (ključ se pravi samo alatom tools/fluxio_keygen.py … developer)
 FLUXIO_TIERS["developer"] = {"label": "Developer", "projects": None, "urls": None, "monitor_urls": None, "monitor_min": 1,
                              "js_pages": None, "offer": True, "custom_report": True, "white_label": True, "templates": True,
-                             "devices": None}
+                             "keywords": True, "devices": None}
 FLUXIO_TIER_CODES = {"P": "pro", "A": "agency", "D": "developer"}       # slovo u ključu → nivo
 FLUXIO_ACCOUNT_API_URL = ""   # TODO (sledeća faza): web servis za naloge i licence — prazno = samo lokalni nalozi
 

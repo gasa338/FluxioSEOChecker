@@ -360,6 +360,7 @@ def fluxio_build(w):
     fluxio_render(w)
     kind = fluxio_type(w)
     fr.FLUXIO_BRAND["cta"] = not fluxio_license()["limits"]["white_label"]
+    fr.FLUXIO_FEATURES["keywords"] = bool(fluxio_license()["limits"].get("keywords"))
     if kind == "offer" and not fluxio_require("offer", "Ponuda za klijenta"):
         return None
     domain = w.cmbDomain.currentText()

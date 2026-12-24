@@ -207,7 +207,8 @@ def fluxio_connect_menus(win):
     a.actSaveProject.triggered.connect(lambda: ctrl.fluxio_save_project())
     a.actSaveProjectAs.triggered.connect(lambda: ctrl.fluxio_save_project(True))
     a.actExportExcel.triggered.connect(ctrl.fluxio_export_excel_all)
-    a.actStart.triggered.connect(ctrl.fluxio_start)
+    from fluxio_startbar import fluxio_open_wizard
+    a.actStart.triggered.connect(lambda: fluxio_open_wizard())      # F5 / meni: prozor „Nova analiza sajta“
     a.actStop.triggered.connect(ctrl.fluxio_stop)
     a.actExit.triggered.connect(win.close)
     # Prikaz

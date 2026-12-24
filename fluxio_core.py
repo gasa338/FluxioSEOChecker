@@ -261,6 +261,50 @@ def fluxio_read_url_file(path):
     return fluxio_normalize_input(urls or text.splitlines())
 
 
+FLUXIO_BLOCK_TAGS = {"p", "div", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "header",
+                     "footer", "main", "nav", "aside", "blockquote", "figcaption", "dt", "dd", "label", "button", "summary",
+                     "caption", "form", "ul", "ol", "table", "tr", "figure", "address", "pre", "option", "body"}
+FLUXIO_SKIP_TEXT = {"script", "style", "noscript", "template", "svg", "head", "title", "iframe", "object"}
+FLUXIO_CONTENT_MAX = 2500           # najviše blokova po stranici
+FLUXIO_BLOCK_MAX = 3000             # najviše znakova po bloku
+
+
+def fluxio_content_blocks(body):
+    """Sav vidljiv tekst stranice po blokovima, redom kao u HTML-u: [{tag, area, text}].
+    Za ključne reči i pregled sadržaja — obuhvata i tekst van <p> (liste, tabele, dugmad, div-ove page builder-a)."""
+    from bs4 import Comment
+    blocks, order = {}, []
+    for s in body.find_all(string=True):
+        if isinstance(s, Comment):
+            continue
+        par = s.parent
+        if par is None or par.name in FLUXIO_SKIP_TEXT or any(p.name in FLUXIO_SKIP_TEXT for p in par.parents if p.name):
+            continue
+        t = " ".join(s.split())
+        if not t:
+            continue
+        anc = par
+        while anc is not None and anc.name not in FLUXIO_BLOCK_TAGS:
+            anc = anc.parent
+        if anc is None:
+            anc = body
+        key = id(anc)
+        if key not in blocks:
+            if len(order) >= FLUXIO_CONTENT_MAX:
+                break
+            blocks[key] = {"tag": anc.name, "el": anc, "parts": []}
+            order.append(key)
+        blocks[key]["parts"].append(t)
+    out = []
+    for k in order:
+        b = blocks[k]
+        text = " ".join(b["parts"])
+        text = re.sub(r"\s+([,.;:!?)])", r"\1", text)[:FLUXIO_BLOCK_MAX]
+        if text:
+            out.append({"tag": b["tag"], "area": fluxio_area(b["el"]) if b["el"].name != "body" else "Sadržaj", "text": text})
+    return out
+
+
 def fluxio_area(el):
     """Header / Sadržaj / Footer — najbliži orijentir pobeđuje."""
     for a in el.parents:
@@ -1602,6 +1646,10 @@ def fluxio_analyze_page(session, url, robots, cache, lock, stop=lambda: False):
     words = fluxio_words(fluxio_text(body))
     meta["H1 broj"] = h1_total
     meta["Broj reči"] = words
+    try:
+        out["content"] = fluxio_content_blocks(body)
+    except Exception:
+        fluxio_log.exception("Sadržaj stranice: %s", url)
 
     # --- Linkovi
     host = fluxio_host(final)
@@ -1904,6 +1952,9 @@ def fluxio_crawl(urls, threads=4, on_item=lambda o: None, on_progress=lambda i, 
     try:
         res = fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project, fpol)
         res["overload"], res["blocked"] = fpol.fluxio_polite_report()
+        load = fluxio_server_load(fpol, list(res.get("robots", {}).keys()), threads, delay_ms)
+        if load:
+            on_item({"kind": "server_load", "data": load})
         return res
     finally:
         over, blocked = fpol.fluxio_polite_report()
@@ -1911,6 +1962,47 @@ def fluxio_crawl(urls, threads=4, on_item=lambda o: None, on_progress=lambda i, 
             log(f"{host}: server je {n}× javio opterećenje"
                 + (" — analiza je zaustavljena da ne bi opteretila sajt." if host in blocked else " — tempo je bio usporen."))
         fpol.fluxio_polite_end()
+
+
+def fluxio_server_load(fpol, bases, threads, delay_ms):
+    """Ponašanje servera tokom analize, po sajtu (ulazi u nalaze i izveštaje): broj zahteva, prosečan odziv,
+    odbijanja zbog opterećenja (429/503/508…), najsporiji tempo na koji je analiza morala da spusti, zaustavljanje."""
+    import datetime
+    from urllib.parse import urlparse
+    out = {}
+    hosts = {urlparse(b).netloc.lower(): b for b in bases}
+    events = fpol.fluxio_polite_events()
+    for st in fpol.fluxio_polite_state(list(hosts)):
+        if not st["requests"]:
+            continue
+        over_codes = {str(c): n for c, n in st["codes"].items() if c in fpol.FLUXIO_OVERLOAD_CODES}
+        out[hosts[st["host"]]] = {
+            "date": datetime.datetime.now().isoformat(timespec="minutes"), "requests": st["requests"],
+            "avg_ms": round(st["avg_ms"]) if st["avg_ms"] is not None else None, "overloads": st["overloads"],
+            "codes": over_codes, "errors": st["errors"], "blocked": st["level"] == "blocked" or bool(st.get("blocked")),
+            "slow": bool(st.get("slow_warned")), "threads": threads, "conn": st["base_conn"], "delay_ms": delay_ms,
+            "min_conn": st.get("min_limit", st["base_conn"]), "max_delay": st.get("max_delay", 0),
+            "events": [{"t": e["t"], "kind": e["kind"], "text": e["text"]} for e in events if e["host"] == st["host"]][:40]}
+    return out
+
+
+def fluxio_server_load_text(ld):
+    """Rečenica za klijenta o ponašanju servera tokom analize."""
+    if not ld:
+        return ""
+    codes = ", ".join(f"{c} ({n}×)" for c, n in ld.get("codes", {}).items())
+    avg = f"prosečan odziv {ld['avg_ms']} ms" if ld.get("avg_ms") is not None else ""
+    if ld.get("blocked"):
+        return (f"Server je tokom analize stalno odbijao zahteve zbog opterećenja ({codes or 'prekidi veze'}), čak i pri jednom "
+                f"zahtevu na {ld.get('max_delay', 8):g} s — analiza je zaustavljena. Hosting ne podnosi ni malo veći saobraćaj.")
+    if ld.get("overloads"):
+        return (f"Server je tokom analize {ld['overloads']}× odbio zahteve zbog opterećenja ({codes or 'prekidi veze / isteklo vreme'}) "
+                f"pri {ld.get('conn')} istovremenih zahteva; analiza je morala da uspori na {ld.get('min_conn')} zahtev(a) uz pauzu "
+                f"{ld.get('max_delay', 0):g} s. {avg.capitalize()}. To znači da hosting ima ograničene resurse — isto se dešava kada "
+                "sajt istovremeno poseti više ljudi ili Google bot.")
+    if ld.get("slow"):
+        return (f"Server je odgovarao sporo ({avg}), ali bez odbijanja zahteva.")
+    return f"Server je obradio {ld['requests']} zahteva bez greške zbog opterećenja ({avg})."
 
 
 def fluxio_crawl_run(urls, threads, on_item, on_progress, stop, log, user_agent, limit, project, fpol):

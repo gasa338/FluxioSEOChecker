@@ -29,6 +29,8 @@ def fluxio_busy(busy):
     if st:
         st["go"].setEnabled(not busy)
         st["stop"].setEnabled(busy)
+        if st.get("again"):
+            st["again"].setEnabled(not busy)
     inp = fx["modules"].get("input")
     if inp:
         inp["w"].btnLoadFile.setEnabled(not busy)
@@ -113,6 +115,10 @@ def fluxio_on_item(obj):
         return
     if obj.get("kind") == "site":
         fx["site"].update(obj["data"])
+        return
+    if obj.get("kind") == "server_load":                    # ponašanje servera tokom analize → nalazi i izveštaji
+        for base, ld in obj["data"].items():
+            fx["site"].setdefault(base, {"base": base})["load"] = ld
         return
     url = obj["url"]
     if dlg:
@@ -210,6 +216,7 @@ def fluxio_new_project():
 def fluxio_set_project(project):
     fx["project"] = project
     fr.fluxio_set_project(project)
+    fr.fluxio_set_site(fx["site"])            # izveštaji čitaju i ponašanje servera tokom analize (fx["site"][domen]["load"])
     if fx.get("startbar"):
         from fluxio_startbar import fluxio_startbar_sync
         fluxio_startbar_sync()

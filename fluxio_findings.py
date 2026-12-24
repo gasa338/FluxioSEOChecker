@@ -33,7 +33,7 @@ def fluxio_findings(pages, site=None, vitals=None, robots=None):
     q = fq.fluxio_quality(pages, site or {}, vitals or [], robots or {})
     down = {"Kritično": "Upozorenje", "Upozorenje": "Upozorenje", "Info": "Info"}
     for r in q["checks"]:
-        if r["status"] not in ("fail", "warn"):
+        if r["status"] not in ("fail", "warn") or r["id"] == "srv.load":    # opterećenje već postoji kao SEO nalaz
             continue
         notes = {}
         for ex in r["examples"]:

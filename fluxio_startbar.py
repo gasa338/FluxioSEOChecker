@@ -1,22 +1,26 @@
 """
-fluxIO systems — traka za početak analize (vrh strana „Analiza sajta“, „Ocena“, „Kvalitet“, „Brzina“, „Vizualizacije“).
+fluxIO systems — traka na vrhu strana „Analiza sajta“, „Ocena“, „Kvalitet“, „Brzina“, „Vizualizacije“.
 
-  [ Sajt: primer.rs ] [Pronađi stranice] [User-Agent] [▶ Pokreni analizu] [Zaustavi]        [URL liste ▾]
-  ┌ URL-ovi za analizu (N) ─────────────────────┐ ┌ Obrađene stranice (N) ───────────────────────┐
-  │ [dodaj URL…] [Dodaj]                         │ │ filter · lista sa statusom (klik = stranica)  │
-  │ lista: prevuci za redosled, dupli klik =     │ │                                                │
-  │ izmena, Delete = brisanje · ↑ ↓ Ukloni Fajl… │ │                                                │
-  └──────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+  [ Sajt: primer.rs ] [▶ Nova analiza…] [↻ Ponovi analizu] [Zaustavi]                        [Stranice (120) ▴]
+  ┌ Analiza ────────────────────────────┐ ┌ Stranice (120) — klik = podaci stranice, „Sve stranice“ = ceo sajt ─┐
+  │ primer.rs                           │ │ filter · lista sa statusom                                        │
+  │ 120 stranica · 3 greške · 5 preusm. │ │                                                                    │
+  │ Server: ● normalno (240 ms)         │ │                                                                    │
+  │ Ključne reči: 4 · 2 str. bez reči   │ │                                                                    │
+  │ [Nova analiza…] [Napredak]          │ │                                                                    │
+  └─────────────────────────────────────┘ └────────────────────────────────────────────────────────────────────┘
+  (panel se skuplja dugmetom „Stranice ▴“ ili ▴ u panelu; visina se menja prevlačenjem granice — fluxio_shell)
 
-Lista URL-ova je urednik nad Ulaz.txtUrls (isti podaci koje koristi analiza, projekat i Sitemap modul).
+Izbor sajta, mapa sajta, lista URL-ova i podešavanja su u prozoru „Nova analiza sajta“ (dialogs/fluxio_dlg_start.py).
+Lista URL-ova ostaje u Ulaz.txtUrls (isti podaci koje koriste analiza, projekat i Sitemap modul).
 """
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QKeySequence, QShortcut
-from PyQt6.QtWidgets import (QAbstractItemView, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-                             QMessageBox, QPushButton, QVBoxLayout, QWidget)
+import datetime
+
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 import fluxio_core as fc
-from fluxio_shared import fluxio_status, fx
+from fluxio_shared import fluxio_color, fx
 
 
 def fluxio_btn(text, variant="ghost", size="sm", tip=""):
@@ -30,9 +34,22 @@ def fluxio_btn(text, variant="ghost", size="sm", tip=""):
     return b
 
 
+def fluxio_open_wizard(site=None, discover=None):
+    """Prozor „Nova analiza sajta“. discover=None → sam odluči (sajt upisan, a lista prazna ili za drugi sajt)."""
+    from dialogs.fluxio_dlg_start import fluxio_dlg_start
+    st = fx.get("startbar") or {}
+    if site is None:
+        site = st["site"].text().strip() if st.get("site") else ""
+    if discover is None:
+        inp = fx["modules"]["input"]["w"]
+        cur = fc.fluxio_normalize_input(inp.txtUrls.toPlainText().splitlines())
+        host = fc.fluxio_host(site if site.startswith("http") else "https://" + site) if site else ""
+        discover = bool(site) and (not cur or fc.fluxio_host(cur[0]) != host)
+    return fluxio_dlg_start(site, discover)
+
+
 def fluxio_startbar(win):
     import fluxio_crawl_ctrl as ctrl
-    from modules.fluxio_mod_input import fluxio_load_file, fluxio_open_sitemap
     inp = fx["modules"]["input"]["w"]
     urls_w = fx["modules"]["urls"]["w"]
     box = QWidget()
@@ -41,7 +58,7 @@ def fluxio_startbar(win):
     v.setContentsMargins(0, 0, 0, 0)
     v.setSpacing(0)
 
-    # --- red 1: početak analize (uvek vidljiv)
+    # --- red 1
     bar = QFrame()
     bar.setObjectName("fxStartBar")
     h = QHBoxLayout(bar)
@@ -51,185 +68,173 @@ def fluxio_startbar(win):
     lbl.setProperty("fxRole", "fieldLabel")
     site = QLineEdit()
     site.setObjectName("txtStartSite")
-    site.setPlaceholderText("primer.rs ili https://primer.rs — Enter pokreće analizu celog sajta")
+    site.setPlaceholderText("primer.rs — Enter otvara „Nova analiza“ i traži stranice sajta")
     site.setClearButtonEnabled(True)
     site.setMinimumWidth(180)
-    btn_find = fluxio_btn("Pronađi stranice", tip="Pronalazi sitemap sajta i puni listu URL-ova (analiza ne počinje)")
-    inp.cmbUserAgent.setParent(bar)
-    inp.cmbUserAgent.setToolTip("Kao koji pregledač/bot se predstavlja analiza")
-    btn_go = fluxio_btn("▶  Pokreni analizu", "accent", None, "Analizira listu URL-ova; ako je lista prazna — ceo sajt iz polja „Sajt“ (F5)")
+    site.setMaximumWidth(460)
+    btn_go = fluxio_btn("▶  Nova analiza…", "accent", None,
+                        "Otvara prozor: sajt, mapa sajta (sitemap), izbor stranica i podešavanja, pa pokretanje (F5)")
     btn_go.setObjectName("btnStartGo")
+    btn_again = fluxio_btn("↻ Ponovi analizu", tip="Ponovo analizira istu listu stranica, bez prozora (npr. posle ispravki na sajtu)")
     btn_stop = fluxio_btn("Zaustavi", tip="Zaustavi analizu")
-    btn_lists = fluxio_btn("URL liste ▾", tip="Prikaži / sakrij listu URL-ova za analizu i obrađene stranice")
+    btn_lists = fluxio_btn("Stranice ▴", tip="Prikaži / sakrij panel sa skeniranim stranicama")
     btn_lists.setCheckable(True)
-    thr_lbl = QLabel("Niti")
-    thr_lbl.setProperty("fxRole", "muted")
-    threads = fx["savebar"].spinThreads                 # broj niti je ovde, pored „Pokreni analizu“ (ne u zaglavlju)
-    threads.setParent(bar)
-    threads.setToolTip("Broj stranica koje se analiziraju paralelno (1–16); prema sajtu ide najviše niti × 3 zahteva odjednom.\n"
-                       "Ako server javi opterećenje (429/503/508), analiza sama usporava i to prikazuje u prozoru napretka.\n"
-                       "Pauza između zahteva: Podešavanja projekta.")
-    threads.setMinimumWidth(56)
-    for wdg, st in ((lbl, 0), (site, 1), (btn_find, 0), (inp.cmbUserAgent, 0), (thr_lbl, 0), (threads, 0), (btn_go, 0),
-                    (btn_stop, 0), (btn_lists, 0)):
-        h.addWidget(wdg, st)
+    for wdg, st_ in ((lbl, 0), (site, 1), (btn_go, 0), (btn_again, 0), (btn_stop, 0)):
+        h.addWidget(wdg, st_)
+    h.addStretch(1)
+    h.addWidget(btn_lists)
     v.addWidget(bar)
+    # User-Agent i niti se biraju u prozoru „Nova analiza“; kontrole ostaju (koriste ih analiza i projekat), ali sakrivene
+    for hidden in (inp.cmbUserAgent, fx["savebar"].spinThreads):
+        hidden.setParent(box)
+        hidden.hide()
+    inp.setParent(box)
+    inp.hide()
 
-    # --- red 2: liste jedna pored druge (sklopivo)
+    # --- panel: pregled analize (levo) + skenirane stranice (desno)
     panel = QFrame()
     panel.setObjectName("fxUrlPanel")
     ph = QHBoxLayout(panel)
     ph.setContentsMargins(14, 8, 14, 10)
     ph.setSpacing(12)
-    left = QFrame()
-    left.setProperty("fxDash", "list")
-    lv = QVBoxLayout(left)
-    lv.setContentsMargins(12, 10, 12, 10)
-    lv.setSpacing(6)
-    head = QHBoxLayout()
-    title = QLabel("URL-ovi za analizu")
-    title.setProperty("fxRole", "cardTitle")
-    count = QLabel("0")
-    count.setProperty("fxRole", "pill")
-    head.addWidget(title)
-    head.addWidget(count)
-    head.addStretch(1)
-    for text, slot, tip in (("Fajl…", lambda: fluxio_load_file(inp), "Učitaj .txt / .csv / .xlsx"),
-                            ("Sitemap…", fluxio_open_sitemap, "Izaberi grane sitemap-a"),
-                            ("Očisti", lambda: inp.txtUrls.clear(), "Isprazni listu")):
-        b = fluxio_btn(text, tip=tip, size="xs")
-        b.clicked.connect(slot)
-        head.addWidget(b)
-    lv.addLayout(head)
-    add_row = QHBoxLayout()
-    add = QLineEdit()
-    add.setPlaceholderText("Dodaj URL (ili više, odvojeno razmakom) pa Enter")
-    btn_add = fluxio_btn("Dodaj", size="xs")
-    add_row.addWidget(add, 1)
-    add_row.addWidget(btn_add)
-    lv.addLayout(add_row)
-    lst = QListWidget()
-    lst.setObjectName("lstStartUrls")
-    lst.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
-    lst.setDefaultDropAction(Qt.DropAction.MoveAction)
-    lst.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-    lst.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed)
-    lst.setToolTip("Prevuci za promenu redosleda · dupli klik ili F2 = izmena · Delete = ukloni")
-    lv.addWidget(lst, 1)
-    tools = QHBoxLayout()
-    b_up, b_down, b_del = fluxio_btn("↑ Gore", size="xs"), fluxio_btn("↓ Dole", size="xs"), fluxio_btn("Ukloni", size="xs")
-    hint = QLabel("Prevuci za redosled · dupli klik = izmena")
-    hint.setProperty("fxRole", "muted")
-    for b in (b_up, b_down, b_del):
-        tools.addWidget(b)
-    tools.addStretch(1)
-    tools.addWidget(hint)
-    lv.addLayout(tools)
-    ph.addWidget(left, 1)
+    card = QFrame()
+    card.setProperty("fxDash", "list")
+    card.setMinimumWidth(300)
+    card.setMaximumWidth(430)
+    cv = QVBoxLayout(card)
+    cv.setContentsMargins(14, 10, 14, 10)
+    cv.setSpacing(4)
+    top = QHBoxLayout()
+    t = QLabel("Analiza")
+    t.setProperty("fxRole", "cardTitle")
+    btn_min = fluxio_btn("Skupi ▴", size="xs", tip="Skupi panel — sadržaj ispod dobija ceo prostor (ponovo: „Stranice“ u traci)")
+    top.addWidget(t, 1)
+    top.addWidget(btn_min)
+    cv.addLayout(top)
+    summary = QLabel("")
+    summary.setTextFormat(Qt.TextFormat.RichText)
+    summary.setWordWrap(True)
+    summary.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+    cv.addWidget(summary, 1)
+    brow = QHBoxLayout()
+    b_new = fluxio_btn("Nova analiza…", size="xs")
+    b_edit = fluxio_btn("Uredi listu…", size="xs", tip="Isti sajt: izmeni listu stranica i podešavanja, pa pokreni")
+    b_prog = fluxio_btn("Napredak", size="xs", tip="Prozor napretka: stanje servera, stranice, log")
+    for b in (b_new, b_edit, b_prog):
+        brow.addWidget(b)
+    brow.addStretch(1)
+    cv.addLayout(brow)
+    ph.addWidget(card, 0)
     urls_w.setParent(panel)
     urls_w.setProperty("fxDash", "list")
     ph.addWidget(urls_w, 1)
-    panel.setMinimumHeight(200)
-    panel.setMaximumHeight(270)
-    v.addWidget(panel)
-    inp.setParent(box)                    # Ulaz modul ostaje (podaci), ali se ne prikazuje posebno
-    inp.hide()
-
-    st = {"sync": False}
-
-    def to_text():
-        if st["sync"]:
-            return
-        st["sync"] = True
-        inp.txtUrls.setPlainText("\n".join(lst.item(i).text().strip() for i in range(lst.count()) if lst.item(i).text().strip()))
-        st["sync"] = False
-        count.setText(str(lst.count()))
-
-    def from_text():
-        if st["sync"]:
-            return
-        st["sync"] = True
-        lst.clear()
-        for u in fc.fluxio_normalize_input(inp.txtUrls.toPlainText().splitlines()):
-            it = QListWidgetItem(u)
-            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsEditable)
-            lst.addItem(it)
-        count.setText(str(lst.count()))
-        st["sync"] = False
-        btn_lists.setText(f"URL liste ({lst.count()}) ▾")
-
-    def add_urls():
-        new = fc.fluxio_normalize_input(add.text().replace(",", " ").split())
-        if not new:
-            return
-        have = {lst.item(i).text() for i in range(lst.count())}
-        for u in new:
-            if u not in have:
-                it = QListWidgetItem(u)
-                it.setFlags(it.flags() | Qt.ItemFlag.ItemIsEditable)
-                lst.addItem(it)
-        add.clear()
-        to_text()
-
-    def move(delta):
-        rows = sorted({lst.row(i) for i in lst.selectedItems()}, reverse=delta > 0)
-        if not rows or (delta < 0 and rows[0] == 0) or (delta > 0 and rows[0] == lst.count() - 1):
-            return
-        for r in rows:
-            it = lst.takeItem(r)
-            lst.insertItem(r + delta, it)
-            it.setSelected(True)
-        to_text()
-
-    def remove():
-        for it in lst.selectedItems():
-            lst.takeItem(lst.row(it))
-        to_text()
+    panel.setMinimumHeight(110)
 
     def toggle(on):
-        panel.setVisible(on)
+        panel.setVisible(on and fx.get("workspace", "analysis") in fluxio_start_ws())
+        btn_lists.setText(f"Stranice ({len(fx['order'])}) " + ("▴" if on else "▾"))
         fx["settings"].setValue("ui/url_panel", on)
 
     def go():
-        text = site.text().strip()
-        has_list = lst.count() > 0
-        if text and (not has_list or fc.fluxio_host(text if text.startswith("http") else "https://" + text)
-                     not in {fc.fluxio_host(lst.item(i).text()) for i in range(lst.count())}):
-            fluxio_quick_site(text)
-        elif has_list:
+        fluxio_open_wizard()
+
+    def again():
+        cur = fc.fluxio_normalize_input(inp.txtUrls.toPlainText().splitlines())
+        if cur:
             ctrl.fluxio_start()
         else:
-            site.setFocus()
-            fluxio_status("Upišite sajt (npr. primer.rs) ili dodajte URL-ove u listu, pa pokrenite analizu.")
+            fluxio_open_wizard()
 
-    def find():
-        text = site.text().strip()
-        if not text:
-            site.setFocus()
-            return
-        fluxio_quick_site(text, start=False)
-        btn_lists.setChecked(True)
+    def progress():
+        from dialogs.fluxio_dlg_progress import fluxio_progress_dialog, fluxio_progress_show
+        if fluxio_progress_dialog(create=False) is not None:
+            fluxio_progress_show()
 
-    inp.txtUrls.textChanged.connect(from_text)
-    lst.model().rowsMoved.connect(lambda *_: to_text())
-    lst.itemChanged.connect(lambda *_: to_text())
-    add.returnPressed.connect(add_urls)
-    btn_add.clicked.connect(add_urls)
-    b_up.clicked.connect(lambda: move(-1))
-    b_down.clicked.connect(lambda: move(1))
-    b_del.clicked.connect(remove)
-    QShortcut(QKeySequence(Qt.Key.Key_Delete), lst, activated=remove, context=Qt.ShortcutContext.WidgetShortcut)
-    btn_lists.toggled.connect(toggle)
-    site.returnPressed.connect(go)
+    site.returnPressed.connect(lambda: fluxio_open_wizard(discover=True))
     btn_go.clicked.connect(go)
-    btn_find.clicked.connect(find)
+    btn_again.clicked.connect(again)
     btn_stop.clicked.connect(ctrl.fluxio_stop)
+    btn_lists.toggled.connect(toggle)
+    btn_min.clicked.connect(lambda: btn_lists.setChecked(False))
+    b_new.clicked.connect(lambda: fluxio_open_wizard(discover=True))
+    b_edit.clicked.connect(lambda: fluxio_open_wizard(discover=False))
+    b_prog.clicked.connect(progress)
+    fx["startbar"] = {"box": box, "site": site, "go": btn_go, "again": btn_again, "stop": btn_stop, "lists_btn": btn_lists,
+                      "panel": panel, "summary": summary, "toggle": toggle}
     btn_lists.setChecked(fx["settings"].value("ui/url_panel", True, bool))
     toggle(btn_lists.isChecked())
-    from_text()
-    fx["startbar"] = {"box": box, "site": site, "go": btn_go, "stop": btn_stop, "list": lst, "lists_btn": btn_lists}
     btn_stop.setEnabled(False)
+    timer = QTimer(box)
+    timer.setInterval(1200)
+    timer.timeout.connect(fluxio_startbar_summary)
+    timer.start()
+    fx["startbar"]["timer"] = timer
     return box
+
+
+def fluxio_start_ws():
+    from fluxio_shell import FLUXIO_START_WS
+    return FLUXIO_START_WS
+
+
+def fluxio_startbar_summary(force=False):
+    """Pregled analize u panelu: sajt, stranice, greške, server, ključne reči (osvežava se samo kad se nešto promeni)."""
+    st = fx.get("startbar")
+    if not st or not st["panel"].isVisible() and not force:
+        if st:
+            st["lists_btn"].setText(f"Stranice ({len(fx['order'])}) " + ("▴" if st["lists_btn"].isChecked() else "▾"))
+        return
+    running = bool(fx.get("worker") and fx["worker"].isRunning())
+    key = (len(fx["order"]), len(fx["site"]), running, id(fx.get("project")), fx.get("server_alert"),
+           str(((fx.get("project") or {}).get("keywords") or "")))
+    if key == st.get("key") and not force:
+        return
+    st["key"] = key
+    st["lists_btn"].setText(f"Stranice ({len(fx['order'])}) " + ("▴" if st["lists_btn"].isChecked() else "▾"))
+    mut, err, warn, ok = (fluxio_color(c) for c in ("muted", "error", "warning", "success"))
+    project = fx.get("project") or {}
+    host = fc.fluxio_host(project["site"]) if project.get("site") else (
+        fc.fluxio_host(fx["order"][0]) if fx["order"] else "")
+    if not fx["order"] and not running:
+        st["summary"].setText(f"<span style='color:{mut}'>Još nema analize. Kliknite <b>▶ Nova analiza…</b> — upišite sajt, "
+                              "aplikacija pronalazi stranice iz mape sajta, a vi birate šta se analizira.</span>")
+        return
+    metas = [(fx["pages"][u].get("meta") or [{}])[0] for u in fx["order"] if u in fx["pages"]]
+    errors = sum(1 for m in metas if not isinstance(m.get("Status"), int) or m["Status"] >= 400)
+    redir = sum(1 for m in metas if m.get("Redirect"))
+    lines = [f"<b style='font-size:13px'>{host or '—'}</b>" + (f" <span style='color:{warn}'>· analiza u toku…</span>" if running else "")]
+    lines.append(f"{len(metas)} stranica · <span style='color:{err if errors else mut}'>{errors} sa greškom</span> · {redir} preusmerenja")
+    ld = next((v.get("load") for k, v in fx["site"].items() if v.get("load") and (not host or fc.fluxio_host(k) == host)), None)
+    if running and fx.get("server_alert"):
+        lines.append(f"<span style='color:{warn}'>⚠ Server javlja opterećenje — analiza je usporena</span>")
+    elif ld:
+        if ld.get("blocked"):
+            lines.append(f"<span style='color:{err}'>✗ Server preopterećen — analiza zaustavljena</span>")
+        elif ld.get("overloads"):
+            lines.append(f"<span style='color:{warn}'>⚠ Server {ld['overloads']}× javio opterećenje</span>"
+                         f" <span style='color:{mut}'>(u izveštaju)</span>")
+        elif ld.get("slow"):
+            lines.append(f"<span style='color:{warn}'>⚠ Server sporo odgovara ({ld.get('avg_ms')} ms)</span>")
+        else:
+            lines.append(f"<span style='color:{ok}'>●</span> Server odgovara normalno"
+                         + (f" <span style='color:{mut}'>({ld['avg_ms']} ms)</span>" if ld.get("avg_ms") is not None else ""))
+    try:
+        from modules.fluxio_mod_keywords import fluxio_kw_result, fluxio_licensed
+        if fluxio_licensed():
+            res = fluxio_kw_result()
+            if res:
+                miss = sum(1 for p in res["pages"] if p["missing"])
+                lines.append(f"Ključne reči: {len(res['keywords'])}"
+                             + (f" · <span style='color:{err}'>{miss} str. bez traženih reči</span>" if miss else ""))
+    except Exception:
+        pass
+    if ld and ld.get("date"):
+        try:
+            d = datetime.datetime.fromisoformat(ld["date"])
+            lines.append(f"<span style='color:{mut}'>Analizirano {d:%d.%m.%Y. u %H:%M}</span>")
+        except ValueError:
+            pass
+    st["summary"].setText("<br>".join(lines))
 
 
 def fluxio_startbar_sync():
@@ -242,40 +247,18 @@ def fluxio_startbar_sync():
         sb["site"].setText(site.split("://", 1)[-1].rstrip("/"))
     busy = bool(fx.get("worker") and fx["worker"].isRunning())
     sb["go"].setEnabled(not busy)
+    sb["again"].setEnabled(not busy)
     sb["stop"].setEnabled(busy)
+    sb["toggle"](sb["lists_btn"].isChecked())
+    fluxio_startbar_summary(force=True)
 
 
 def fluxio_quick_site(site, start=True):
-    """Ceo sajt: domen → sitemap → svi URL-ovi u listu → (pokreni analizu). Koristi i Kontrolna tabla i pretraga."""
-    import fluxio_crawl_ctrl as ctrl
-    from modules.fluxio_mod_input import fluxio_add_urls
-    site = site.strip()
+    """Ceo sajt (Kontrolna tabla, pretraga): otvara „Nova analiza sajta“ sa upisanim sajtom i odmah traži stranice."""
+    site = (site or "").strip()
     if not site:
         return
-    base = site if site.startswith("http") else "https://" + site
-    if fx["order"] and start and QMessageBox.question(fx["win"], "Analiza sajta", "Obrisati trenutne rezultate i analizirati sajt "
-                                                      f"{fc.fluxio_host(base)}?") != QMessageBox.StandardButton.Yes:
-        return
-    from fluxio_project import fluxio_project_new
-    if start:
-        ctrl.fluxio_clear_results()
-        fx["project_path"] = ""
-        ctrl.fluxio_set_project(fluxio_project_new(name=fc.fluxio_host(base), site=fc.fluxio_base(base)))
-        ctrl.fluxio_title()
-    inp = fx["modules"]["input"]["w"]
-    inp.txtUrls.clear()
-    ua = fc.FLUXIO_USER_AGENTS.get(inp.cmbUserAgent.currentText())
-    fluxio_status(f"Tražim stranice sajta {fc.fluxio_host(base)} (sitemap)…", "busy")
-
-    def job(worker):
-        return {"urls": fc.fluxio_sitemap_discover(fc.fluxio_session(ua), base, worker.fluxio_log.emit, lambda: worker.stop)[1]}
-
-    def done(result):
-        ctrl.fluxio_busy(False)
-        urls = result.get("urls") or [fc.fluxio_base(base) + "/"]
-        fluxio_add_urls(inp, urls)
-        fluxio_status(f"Pronađeno {len(urls)} URL-ova{' iz sitemap-a' if result.get('urls') else ' (sitemap nije pronađen — analiziram početnu)'}.")
-        if start:
-            ctrl.fluxio_start()
-
-    ctrl.fluxio_run(job, done)
+    st = fx.get("startbar")
+    if st:
+        st["site"].setText(site.split("://", 1)[-1].rstrip("/"))
+    fluxio_open_wizard(site, discover=True)

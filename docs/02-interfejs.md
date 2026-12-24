@@ -63,3 +63,23 @@ Za novu tabelu: `fluxio_table_bind(table, kolone, rows_fn, filter, samo_problemi
 ## Dodavanje stavke glavnog menija
 
 Novi red u `FLUXIO_WORKSPACES`; ikonica je naziv iz `FLUXIO_ICON_PATHS` (`fluxio_icons.py`, SVG putanje 24×24).
+
+## Početak analize (dialogs/fluxio_dlg_start.py, fluxio_startbar.py)
+
+```
+[ Sajt ] [▶ Nova analiza…] [↻ Ponovi analizu] [Zaustavi]                       [Stranice (N) ▴]
+┌ Analiza (pregled) ──────┐ ┌ Stranice (skenirane; klik = stranica, „Sve stranice“ = ceo sajt) ┐   ← panel (Skupi ▴)
+└─────────────────────────┘ └──────────────────────────────────────────────────────────────────┘
+═══════════════ granica (prevlačenje; ui/split2_top) ═══════════════
+jezičci strane …
+```
+
+- **▶ Nova analiza…**, Enter u polju „Sajt“, F5, meni i „Analiziraj“ na kontrolnoj tabli otvaraju prozor
+  **Nova analiza sajta** (`fluxio_open_wizard` / `fluxio_dlg_start`): sajt → **Pronađi stranice** (sitemap, u pozadini)
+  → stablo mapa sa kvačicama po grani (lista = URL-ovi označenih grana + ručno dodati) → lista (dodaj, Fajl…, filter,
+  prevlačenje, Delete) → User-Agent, niti, pauza, najviše stranica, robots.txt, bez ?parametara → procena →
+  **▶ Pokreni analizu**. Drugi sajt od projekta → novi projekat; isti sajt → projekat (pravila, ključne reči) ostaje.
+- **↻ Ponovi analizu**: ista lista (Ulaz.txtUrls) bez prozora.
+- Panel: levo **Analiza** (`fluxio_startbar_summary`: sajt, stranice, greške, preusmerenja, stanje servera, ključne reči,
+  vreme), desno modul **URL-ovi** (skenirane stranice). Skupljanje: „Skupi ▴“ / „Stranice ▴“ (`ui/url_panel`).
+- User-Agent i niti su u prozoru (kontrole `inp.cmbUserAgent`, `savebar.spinThreads` postoje, ali su sakrivene).

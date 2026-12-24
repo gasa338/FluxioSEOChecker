@@ -123,10 +123,15 @@ Status, alt, veličina, format, lazy, dimenzije. <b>Klik na red prikazuje sliku.
 <p>Pravila se čuvaju u <code>.fxseo</code> fajlu; <b>Sačuvaj kao šablon</b> pravi <code>.fxprofile</code> za druge slične projekte.</p>"""),
     ("analysis", "Analiza sajta — početak rada i nalazi", """
 <ol>
-<li>Meni levo → <b>Analiza sajta</b>. Na vrhu upišite <b>Sajt</b> (npr. primer.rs) i kliknite <b>▶ Pokreni analizu</b>
-(ili Enter) — program pronalazi stranice (sitemap) i analizira ih.</li>
-<li><b>URL liste ▾</b> otvara, jednu pored druge, <i>URL-ove za analizu</i> (dodavanje, prevlačenje za redosled, dupli klik =
-izmena, Delete = brisanje, Fajl…, Sitemap…) i <i>Obrađene stranice</i> (klik = rezultati samo za tu stranicu).</li>
+<li>Meni levo → <b>Analiza sajta</b> → <b>▶ Nova analiza…</b> (ili upišite sajt na vrhu i Enter, <span class='k'>F5</span>).
+Otvara se prozor <b>Nova analiza sajta</b>: upišite sajt → <b>Pronađi stranice</b> (čita se mapa sajta / sitemap) →
+levo označite <b>grane</b> (npr. stranice i proizvodi, bez arhive bloga), desno uredite <b>listu stranica</b> (dodavanje,
+fajl, prevlačenje, Delete) → proverite podešavanja (User-Agent, niti, pauza, najviše stranica, robots.txt) →
+<b>▶ Pokreni analizu</b>. Otvara se prozor napretka sa stanjem servera.</li>
+<li><b>↻ Ponovi analizu</b> ponovo analizira istu listu bez prozora (npr. posle ispravki na sajtu).</li>
+<li>Ispod trake je panel: levo <b>Analiza</b> (sajt, broj stranica, greške, stanje servera, ključne reči), desno
+<b>Stranice</b> — skenirane stranice (klik = rezultati samo za tu stranicu, „Sve stranice“ = ceo sajt).
+Panel se skuplja dugmetom <b>Skupi ▴</b> ili <b>Stranice ▴</b> u traci, a visina se menja prevlačenjem granice.</li>
 <li>Desno je panel <b>Nalazi</b>: svi problemi, upozorenja i informacije po kategorijama, sa filterima i pretragom.
 Klik na nalaz → ispod objašnjenje i rešenje, a u centru sve pogođene stranice sa svim parametrima.</li>
 <li>U centru, jezičak <b>Svi nalazi</b> prikazuje sve u jednoj listi. Klik na nalaz → tabela pogođenih stranica, a ispod
@@ -134,6 +139,26 @@ Klik na nalaz → ispod objašnjenje i rešenje, a u centru sve pogođene strani
 <li>Ostali jezičci (Meta pregled, Slike, Linkovi…) su detaljne tabele kao i ranije.</li>
 </ol>
 """),
+    ("keywords", "Ključne reči i sadržaj (Pro)", """
+<p>Jezičak <b>Analiza sajta → Ključne reči</b> proverava da li sadržaj sajta odgovara onome što sajt prodaje ili nudi
+(npr. prodavnica nakita: <i>nakit, zlatni prsten, ogrlica, minđuše</i>).</p>
+<ol>
+<li><b>Ključne reči sajta</b> — jedna po redu (fraze su dozvoljene). Prate se na svim stranicama.</li>
+<li><b>Stranice i reči koje moraju da se pojave</b> — za poznate stranice upišite stranicu i reči, npr.
+<code>/prstenje/</code> → <i>prsten, burma, dijamant</i>. Stranica može biti putanja, ceo URL ili šablon
+(<code>*/prstenje/*</code>). <b>+ Izabrana stranica</b> dodaje stranicu izabranu u tabeli.</li>
+<li>Tabela <b>Stranice</b>: status (sve reči / <span style='color:#e0464c'>nedostaje</span> /
+<span style='color:#c98400'>nije u Title ili H1</span>), pronađene reči, broj pogodaka, gustina. Tabela <b>Ključne reči</b>:
+na koliko stranica, u Title, u H1, pojavljivanja i oblici koji postoje na sajtu.</li>
+<li>Ispod: <b>sadržaj izabrane stranice</b> (URL, Title, opis, Header / Sadržaj / Footer sa H naslovima, tekst, ALT slika)
+sa označenim rečima — svaka reč svojom bojom; <b>podebljano</b> = tačan oblik, <u>podvučeno</u> = drugi oblik
+(množina, padež, bez kvačica, ćirilica). U jezičku <b>Struktura stranice</b> obojeni su i naslovi i elementi sa rečima.</li>
+<li><b>Sačuvaj šablon…</b> / <b>Učitaj šablon…</b> — reči i pravila kao <code>.fxkw</code> fajl (za isti sajt kasnije ili sličan
+sajt). Uz projekat se čuvaju automatski.</li>
+</ol>
+<p class='note'>Oblici reči: prsten → prstena, prstenje, prstenovi; ogrlica → ogrlice, ogrlici; zlatni prsten → zlatnog prstena;
+minđuše → minduse/mindjuse; nakit → накит. Isključite „Oblici reči“ za samo tačno upisan oblik.
+Rezultat ulazi u izveštaj (sekcija „Ključne reči i sadržaj“). Nije dostupno u besplatnoj verziji.</p>"""),
     ("imagesdl", "Preuzimanje slika sa sajta (backup)", """
 <p>Analiza sajta → jezičak <b>Slike</b> → <b>Preuzmi sve slike…</b> (ili ☰ → Fajl → Preuzmi sve slike sa sajta…):</p>
 <ul>

@@ -18,6 +18,7 @@ i kako se rade licence.
 | 10 | [Monitoring, PageSpeed, JS render](10-monitoring-i-js.md) | praćenje odziva, Web Vitals, Chromium render |
 | 11 | [Razvoj i distribucija](11-razvoj-i-distribucija.md) | pokretanje, testiranje, pakovanje u .exe, kontrolna lista pre izdavanja |
 | 12 | [PageSpeed (Lighthouse)](12-pagespeed.md) | kontrolna tabla, izbor stranica, API ključ, PageSpeed u izveštajima i ponudi |
+| 13 | [Ključne reči i sadržaj](13-kljucne-reci.md) | reči sajta i po stranicama, oblici reči (srpski), označavanje, šablon .fxkw, licenca |
 
 ## Brzi start
 

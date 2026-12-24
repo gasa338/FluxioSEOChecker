@@ -114,3 +114,19 @@ ga sakriva, a analiza nastavlja. Ponovo: klik na status ili traku napretka u zag
 - Na kraju: status u zaglavlju dobija dodatak (npr. „⚠ Server je 2× javio opterećenje — analiza je bila usporena“).
 
 Preporuka za mali sajt na deljenom hostingu: Niti 1–2, Pauza 500–1000 ms.
+
+## Ponašanje servera u nalazima i izveštajima
+
+Na kraju analize `fluxio_server_load` šalje `{"kind": "server_load"}` → `fx["site"][domen]["load"]` (čuva se u projektu):
+zahtevi, prosečan odziv, broj udara opterećenja i kodovi (429/503/508…), najsporiji tempo (`min_conn`, `max_delay`),
+zaustavljanje (`blocked`), „sporo odgovara“, događaji. `fluxio_server_load_text` daje rečenicu za klijenta.
+
+| Gde | Šta |
+|---|---|
+| SEO nalazi (`fluxio_report`) | `server_overload` (Kritično: zaustavljeno ili ≥ 5 udara) · `server_strain` (Upozorenje: 1–4 udara ili sporo) |
+| Kvalitet izrade | `srv.load` „Server podnosi opterećenje“ (tehnički izveštaj; u „Svim nalazima“ se ne duplira) |
+| Generalni izveštaj | sekcija `server` „Stabilnost servera tokom analize“ (i uz „Vreme odziva servera“) |
+| Ponuda | paket „Server i hosting“ (stabilizacija / keširanje) |
+| Panel „Analiza“ | „⚠ Server N× javio opterećenje (u izveštaju)“ |
+
+Izveštaji čitaju `fx["site"]` preko `fluxio_report.FLUXIO_SITE` (`fluxio_set_site`, postavlja `fluxio_crawl_ctrl.fluxio_set_project`).

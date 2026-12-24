@@ -159,6 +159,16 @@ FLUXIO_CHECKS = {
                      "Nedostajući CSS/JS mogu pokvariti izgled ili funkcionalnost sajta.", "Ispravite putanje ili uklonite reference."),
     "asset_heavy": ("Upozorenje", "Performanse", "Teški JS / CSS / font fajlovi",
                     "Veliki fajlovi se dugo preuzimaju i izvršavaju.", "Minifikujte, podelite kod i uklonite nekorišćene biblioteke."),
+    "server_overload": ("Kritično", "Performanse", "Server ne podnosi opterećenje — odbijao je zahteve tokom analize",
+                        "Server je odgovarao greškom zbog prekoračenih resursa hostinga (429/503/508 ili prekid veze). Isto se "
+                        "dešava kada sajt istovremeno poseti više ljudi ili Google bot: stranice se ne učitaju, posetioci odlaze, "
+                        "a Google smanjuje indeksiranje.",
+                        "Uključiti keširanje stranica (npr. LiteSpeed Cache / WP Rocket), CDN, ukloniti teške plugin-ove i "
+                        "zakazane zadatke; ako ne pomogne — jači hosting paket ili VPS."),
+    "server_strain": ("Upozorenje", "Performanse", "Server povremeno javlja opterećenje ili sporo odgovara",
+                      "Tokom analize server je povremeno odbio zahtev zbog opterećenja ili je odgovarao sporo — znak da "
+                      "hosting radi na granici resursa i da će pri većem broju poseta usporiti.",
+                      "Keširanje stranica i statičkih fajlova, CDN, provera opterećenja hostinga (cPanel → Resource Usage)."),
     "pagespeed_poor": ("Kritično", "Performanse", "Loš PageSpeed rezultat (ispod 50)",
                        "Google meri brzinu kroz Core Web Vitals; loš rezultat utiče na pozicije i konverzije.",
                        "Sledite preporuke iz PageSpeed Insights izveštaja (slike, JS, keširanje)."),
@@ -192,6 +202,17 @@ FLUXIO_CHECKS = {
                              "Google ne može pravilno da prikaže stranicu.", "Uklonite pravila koja blokiraju resurse (modul Robots.txt)."),
 }
 FLUXIO_PROJECT = None   # aktivan projekat (postavlja GUI) — koristi se kad se projekat ne prosledi eksplicitno
+FLUXIO_SITE = {}        # provere servera po domenu (fx["site"]; postavlja GUI) — uključuje „load“ (opterećenje tokom analize)
+
+
+def fluxio_set_site(site):
+    global FLUXIO_SITE
+    FLUXIO_SITE = site if site is not None else {}
+
+
+def fluxio_site_load(pages):
+    """[(domen, load)] za domene ovih stranica (opterećenje servera tokom analize)."""
+    return [(d, FLUXIO_SITE[d]["load"]) for d in fluxio_domains(pages) if (FLUXIO_SITE.get(d) or {}).get("load")]
 
 
 def fluxio_set_project(project):
@@ -287,6 +308,11 @@ def fluxio_site_issues(pages, robots, vitals, project="__active__"):
     site_v = [v for v in vitals if v.get("Status") == "OK" and fluxio_vital_on_site(v, pages)]
     poor = [v["URL"] for v in site_v if isinstance(v.get("Performanse"), int) and v["Performanse"] < 50]
     add("pagespeed_poor", poor, max(1, len({v["URL"] for v in site_v})))
+    for dom, ld in fluxio_site_load(pages):
+        if ld.get("blocked") or (ld.get("overloads") or 0) >= 5:
+            add("server_overload", [dom + "/"], 1)
+        elif ld.get("overloads") or ld.get("slow"):
+            add("server_strain", [dom + "/"], 1)
     # Tehnička podešavanja
     add("js_errors", page_where("console", lambda r: r.get("Nivo") == "Greška"))
     add("no_https", where(lambda m: str(m.get("HTTPS", "")).startswith("Ne"), ok_all), max(1, len(ok_all)))
@@ -443,7 +469,9 @@ FLUXIO_REPORT_SECTIONS = [  # (id, naziv, podrazumevano u prilagođenom izvešta
     ("charts", "Grafikoni", False),
     ("indexing", "Indeksiranje i botovi (robots.txt)", False),
     ("images", "Slike — najteži fajlovi", False),
+    ("server", "Stabilnost servera tokom analize", True),
     ("speed", "Vreme odziva servera", False),
+    ("keywords", "Ključne reči i sadržaj (Pro)", True),
     ("blocking", "Resursi koji blokiraju prikaz", False),
     ("console", "JavaScript greške (konzola)", False),
     ("vitals", "Google PageSpeed (Lighthouse) i Core Web Vitals", True),
@@ -451,6 +479,7 @@ FLUXIO_REPORT_SECTIONS = [  # (id, naziv, podrazumevano u prilagođenom izvešta
     ("appendix", "Dodatak — pregled po stranicama", False),
 ]
 FLUXIO_SEV_ORDER = {"Kritično": 0, "Upozorenje": 1, "Info": 2}
+FLUXIO_FEATURES = {"keywords": False}   # GUI postavlja prema licenci (ključne reči nisu u besplatnoj verziji)
 FLUXIO_BRAND = {"cta": True}   # cta = poziv „sredićemo vam sajt“ (besplatna verzija); GUI postavlja prema licenci
 
 
@@ -649,6 +678,18 @@ def fluxio_report_html(domain, pages, robots, vitals, client="", author="", note
                   f"<td>{fluxio_e(r.get('Format'))}</td><td>{fluxio_e(r.get('Stvarne dimenzije'))}</td><td>{r['Stranica']}</td></tr>")
             a("</table>")
 
+    if "speed" in sections or "server" in sections:
+        loads = fluxio_site_load(pages)
+        if loads:
+            a("<h2>Stabilnost servera tokom analize</h2>")
+            for dom, ld in loads:
+                col = "#e0464c" if ld.get("blocked") or ld.get("overloads", 0) >= 5 else "#c98400" if ld.get("overloads") or ld.get("slow") else "#12a06c"
+                a(f"<p><b style='color:{col}'>{fluxio_e(urlparse(dom).netloc)}</b> — {fluxio_e(fc.fluxio_server_load_text(ld))}</p>")
+                if ld.get("overloads") and not brief:
+                    a("<p class='muted'>Kako smo merili: analiza šalje ograničen broj istovremenih zahteva; kada server vrati grešku "
+                      "zbog opterećenja (429 „previše zahteva“, 503 „nedostupno“, 508 „dostignuto ograničenje resursa“), analiza sama "
+                      "uspori i ponovi zahtev. Ove greške nisu izazvane analizom, već pokazuju koliko malo opterećenja server podnosi.</p>")
+
     if "speed" in sections:
         from fluxio_summary import fluxio_speed_stats, fluxio_sum_speed
         st = fluxio_speed_stats(pages)
@@ -663,6 +704,10 @@ def fluxio_report_html(domain, pages, robots, vitals, client="", author="", note
                 a(f"<tr><td class='url'>{fluxio_e(r['URL'])}</td><td>{fluxio_e(r['Status'])}</td><td>{fluxio_e(r['TTFB (ms)'])}</td>"
                   f"<td><b>{fluxio_e(r['Vreme (ms)'])}</b></td><td>{fluxio_e(str(r['Ocena odziva']).split(':')[0])}</td></tr>")
             a("</table>")
+
+    if "keywords" in sections and FLUXIO_FEATURES.get("keywords"):
+        from fluxio_keywords import fluxio_kw_report_html
+        a(fluxio_kw_report_html(pages, FLUXIO_PROJECT, pdf, max_rows))
 
     if "blocking" in sections:
         blocking = Counter(r["Asset"] for p in pages for r in p.get("assets", []) if r.get("Učitavanje") == "Blokira renderovanje")

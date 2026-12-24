@@ -24,7 +24,7 @@ def fluxio_tiers_html(current):
     fmt = lambda v: "∞" if v is None else (("✓" if v else "—") if isinstance(v, bool) else f"{v:,}".replace(",", "."))
     rows = [("Projekata", "projects"), ("URL-ova po analizi", "urls"), ("Monitoring URL-ova", "monitor_urls"),
             ("JS render stranica", "js_pages"), ("Ponude za klijente", "offer"), ("Izveštaj bez Fluxio potpisa", "white_label"),
-            ("Šabloni projekata", "templates"), ("Računara", "devices")]
+            ("Šabloni projekata", "templates"), ("Ključne reči i sadržaj", "keywords"), ("Računara", "devices")]
     tiers = ["free", "pro", "agency"]
     head = "".join(f"<th style='padding:4px 10px;{'color:#ff6a3d' if t == current or (current == 'trial' and t == 'pro') else ''}'>"
                    f"{FLUXIO_TIERS[t]['label']}</th>" for t in tiers)

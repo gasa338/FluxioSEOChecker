@@ -36,7 +36,7 @@ from fluxio_shared import fluxio_activity_list, fluxio_activity_unread, fluxio_l
 FLUXIO_WORKSPACES = [
     ("dashboard", "Kontrolna tabla", "dashboard", ["home"], "home"),
     ("analysis", "Analiza sajta", "activity",
-     ["findings", "meta", "structure", "all_meta", "headings", "paragraphs", "links", "images", "assets",
+     ["findings", "keywords", "meta", "structure", "all_meta", "headings", "paragraphs", "links", "images", "assets",
       "sitemap", "robots", "schema", "findpanel"], "findings"),
     ("issues", "Ocena i problemi", "gauge", ["overview", "summary"], "overview"),
     ("quality", "Kvalitet izrade", "shield", ["quality", "design"], "quality"),
@@ -150,7 +150,16 @@ def fluxio_content(win):
     rv.setContentsMargins(0, 0, 0, 0)
     rv.setSpacing(0)
     rv.addWidget(start)
-    rv.addWidget(content, 1)
+    # panel „Analiza + skenirane stranice“ iznad sadržaja — visina se menja prevlačenjem, skuplja se dugmetom
+    top = QSplitter(Qt.Orientation.Vertical)
+    top.setObjectName("fxTopSplit")
+    top.addWidget(fx["startbar"]["panel"])
+    top.addWidget(content)
+    top.setCollapsible(0, False)
+    top.setCollapsible(1, False)
+    top.setStretchFactor(0, 0)
+    top.setStretchFactor(1, 1)
+    rv.addWidget(top, 1)
 
     # Debug konzola — poseban prozor (Pomoć → Debug konzola, „Prikaži log“)
     dbg = QDialog(win)
@@ -159,9 +168,9 @@ def fluxio_content(win):
     dl.setContentsMargins(0, 0, 0, 0)
     dl.addWidget(mods["debug"]["w"])
     dbg.resize(980, 520)
-    fx["layout"] = {"start": start, "right": right, "content": content, "stack": stack, "pages": pages, "debug": dbg}
+    fx["layout"] = {"start": start, "right": right, "content": content, "stack": stack, "pages": pages, "debug": dbg, "top": top}
     s = fx["settings"]
-    for name, sp, default in (("main", content, [1060, 340]), ("right", right, [760, 150])):
+    for name, sp, default in (("main", content, [1060, 340]), ("right", right, [760, 150]), ("top", top, [230, 700])):
         st = s.value(f"ui/split2_{name}")
         if st is None or not sp.restoreState(st):
             sp.setSizes(default)
@@ -188,7 +197,7 @@ def fluxio_compact(w):
 def fluxio_save_splitters():
     lay = fx.get("layout")
     if lay:
-        for name, key in (("main", "content"), ("right", "right")):
+        for name, key in (("main", "content"), ("right", "right"), ("top", "top")):
             fx["settings"].setValue(f"ui/split2_{name}", lay[key].saveState())
 
 
